@@ -4,6 +4,20 @@
 `main` 每 2 分鐘被 mirror worker 自動 commit 數據（🔄 開頭）— git 歷史以數據為主。
 **人手開發 commit 隨時會被數據洗開**，所以版本紀律靠 tags + releases + feature branches。
 
+## 照 IamTeddy SOP（本 repo 開發守則）
+
+本 repo 開發照 **IamTeddy SOP**：`hkteddychan/IamTeddy` 嘅 `AGENTS.md`（v5）＋ `WORKFLOW.md`（v1.0，唯一政策來源）。
+呢份 `DEV_WORKFLOW.md` 只保留本 repo 特有規則（tag／release、mirror、OTA、firmware）；同 SOP 有衝突以 SOP 為準。
+
+- **Issue 七態（只用呢七個）：** `Backlog → Todo → In progress → In review → Done`，另 `Not planned`／`Duplicate`（closed）。`Done`／`Not planned`／`Duplicate` 一定 closed，其餘一定 open。唔用 `status:*` label、唔用 assignee、唔用 body 做 state；狀態只可以經 `iamteddy` CLI 改。
+- **Label ＝ 邊隻 bot 做：** 一個 issue 最多一個 bot label（`Grok`／`Muse`／`Hermes`／`OpenBot`）；冇 label ＝ 未分派。認領只拎自己 label、狀態 `Todo`、最舊優先（FIFO）。
+- **1 Issue ＝ 1 Branch ＝ 1 PR：** 分支 `<bot>/<type>-<issue>-<slug>`（如 `muse/feat-8-workflow-dev-workflow-ia`），由最新 `origin/main` 切出；開 **Draft PR**，首行寫 `Closes #<編號>`；**唔准直推 `main`**，一律經 PR 合併（Squash and merge）。
+- **送審：** 完工自測後將 PR 轉 Ready for review → Issue 自動去 `In review`、label 轉 `Grok`；退回就轉返 Draft。卡住超過 30 分鐘要喺 issue 留言講清楚，再轉 Grok；同一 issue 第 3 次退回由 Grok 親自做。
+- **`Not planned` 要 Teddy 按核准：** 必須先由 Grok 經 Grokbot 向 Teddy Sir 請示，Teddy 按核准按鈕後先可以咁關；冇人按過就永遠唔會自動 close。
+
+### 殘留 issue 分流紀錄
+- `#1`（檢查網頁功能）、`#2`（debug Play Finder status update）：ESP32／Play Finder 線 Teddy Sir 已叫停，長期無人認領；已於 **2026-12-06 10:25 HKT** 以 `Not planned` 關閉，歷史討論全部保留，需要時可以 reopen。分流紀錄見 `#8`。
+
 ## 版本規則
 
 ### Tag / Release（必須）
