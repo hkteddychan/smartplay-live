@@ -138,10 +138,8 @@ footer a:hover { text-decoration: underline; }
   <div class="tabs" role="tablist" aria-label="SmartPLAY Live 功能分頁">
     <button class="tab active" data-tab="facility" role="tab" aria-selected="true" aria-controls="panel-facility">🏸 設施餘額</button>
     <button class="tab" data-tab="changes" role="tab" aria-selected="false" aria-controls="panel-changes">🔔 最新改變</button>
-    <button class="tab" data-tab="esp" role="tab" aria-selected="false" aria-controls="panel-esp">🤖 ESP View</button>
     <button class="tab" data-tab="activity" role="tab" aria-selected="false" aria-controls="panel-activity">🏊 活動搜尋</button>
       <button class="tab" data-tab="session" role="tab" aria-selected="false" aria-controls="panel-session">📜 放場記錄</button>
-      <button class="tab" data-tab="analyze" role="tab" aria-selected="false" aria-controls="panel-analyze">📊 放場分析</button>
       <button class="tab" data-tab="apps" role="tab" aria-selected="false" aria-controls="panel-apps">📱 Apps</button>
   </div>
 
@@ -234,66 +232,6 @@ footer a:hover { text-decoration: underline; }
     <div class="hint">💡 對比今次 vs 上一次數據鏡像（約 2 分鐘前）。<b style="color:#f85149">📉 畀人訂咗</b> · <b style="color:#2ea043">📈 放咗場</b> · <b style="color:#58a6ff">🆕 新時段</b> · ❌ 成個時段消失。</div>
   </div>
 
-  <!-- ============ ESP32 TAB（裝置視角驗證） ============ -->
-  <div class="panel" id="panel-esp" role="tabpanel" aria-label="esp">
-    <div class="filters">
-      <div class="f-group">
-        <label>&nbsp;</label>
-        <button class="secondary" id="e-refresh">🔄 重新拉 ESP32 feed</button>
-      </div>
-      <div class="f-group">
-        <label>&nbsp;</label>
-        <span class="hint" style="margin:0">ESP32 v2.1 = 純放場通知器：淨係呢度顯示嘅 📈 先會 beep</span>
-      </div>
-    </div>
-    <div class="stats" id="e-stats"></div>
-    <div class="table-wrap">
-      <table id="e-table">
-        <thead><tr><th scope="col">運動</th><th scope="col">日期</th><th scope="col">場地</th><th scope="col">設施</th><th scope="col">時段</th><th scope="col">變化</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="hint">💡 呢個 tab = <b>changes-eve.json</b>（ESP32 每 90 秒 poll 嘅放場偵測 feed）。📈 放場/新增 → ESP32 <b>beep</b> 🔔；📉 被訂走/❌ 消失 → 靜默。ESP32 唔再顯示一般場次清單 — 想睇今晚有咩場用「設施餘額」tab。</div>
-
-    <hr style="border-color:var(--line);margin:18px 0">
-    <h3 style="margin:0 0 6px">📡 CYD 實機狀態（部屏而家顯示緊嘅嘢 + 歷史）</h3>
-    <div class="filters" style="margin-bottom:10px">
-      <div class="f-group">
-        <label for="ec-range">歷史時段</label>
-        <select id="ec-range">
-          <option value="10" selected>最近 10 條</option>
-          <option value="6">最近 6 小時</option>
-          <option value="12">最近 12 小時</option>
-          <option value="24">最近 24 小時</option>
-          <option value="0">全部</option>
-        </select>
-      </div>
-      <div class="f-group">
-        <label>&nbsp;</label>
-        <button class="secondary" id="ec-refresh">🔄 更新</button>
-      </div>
-    </div>
-    <div class="stats" id="ec-stats"></div>
-    <div style="display:grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start;">
-      <div>
-        <div id="ec-screen" style="background:#000;border:10px solid #222;border-radius:14px;max-width:320px;aspect-ratio:3/4;display:flex;flex-direction:column;font-family:monospace;box-shadow:0 4px 20px rgba(0,0,0,.6)">
-          <div style="display:flex;justify-content:space-between;padding:8px 10px;color:#00e5ff;font-size:12px;border-bottom:1px solid #333" id="ec-hdr"><span>—</span><span></span></div>
-          <div style="flex:1;padding:10px;overflow:hidden" id="ec-body"><div style="color:#555;text-align:center;margin-top:40%">未有報告</div></div>
-          <div style="display:flex;justify-content:space-between;padding:6px 10px;color:#666;font-size:10px;border-top:1px solid #333" id="ec-foot"><span></span><span></span></div>
-        </div>
-        <div class="hint">🖥️ 1:1 重演 CYD 屏畫面（240×320 landscape 顯示）</div>
-      </div>
-      <div>
-        <div class="table-wrap" style="max-height:52vh">
-          <table id="ec-table">
-            <thead><tr><th scope="col">報告時間</th><th scope="col">區份</th><th scope="col">日期</th><th scope="col">頁</th><th scope="col">畫面首行</th><th scope="col">場次</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div class="hint">📡 CYD 每 5 分鐘 POST 畫面快照；畫面冇變唔會重複記錄。超過 10 分鐘冇報告 = 離線 🔴。</div>
-      </div>
-    </div>
-  </div>
 
   <!-- ============ ACTIVITY TAB ============ -->
   <div class="panel" id="panel-activity" role="tabpanel" aria-label="activity">
@@ -390,79 +328,6 @@ footer a:hover { text-decoration: underline; }
       </div>
     </div>
 
-  <div class="panel" id="panel-analyze" role="tabpanel" aria-label="analyze">
-    <h2 style="margin-top:0">📊 放場分析</h2>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-      <span style="font-size:12px;color:var(--muted)">時間範圍：</span>
-      <button class="tab an-range active" data-range="week" style="padding:5px 12px;font-size:12px">最近 7 天</button>
-      <button class="tab an-range" data-range="month" style="padding:5px 12px;font-size:12px">最近一個月</button>
-      <button id="an-refresh" class="btn" style="padding:4px 10px;font-size:12px">🔄 重新分析</button>
-    </div>
-    <div class="hint" style="margin-bottom:14px"><b id="an-window">—</b> · 數據每 2 分鐘更新 · 永久檔案 <span id="an-hist-info">載入中…</span></div>
-
-    <!-- 6️⃣ 每日摘要卡 -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px" id="an-summary"></div>
-
-    <!-- 1️⃣ 五大排名 -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:18px">
-      <div class="card" style="padding:14px">
-        <h3 style="margin:0 0 10px;font-size:14px">🏆 體育館放場排行 Top 10</h3>
-        <div id="an-venues"></div>
-      </div>
-      <div class="card" style="padding:14px">
-        <h3 style="margin:0 0 10px;font-size:14px">🏸 運動分佈</h3>
-        <div id="an-sports"></div>
-      </div>
-      <div class="card" style="padding:14px">
-        <h3 style="margin:0 0 10px;font-size:14px">⏰ 熱門放場時段 Top 8</h3>
-        <div id="an-slots"></div>
-      </div>
-    </div>
-
-    <!-- 2️⃣ 執雞雷達 + 4️⃣ 執雞視窗 -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:18px">
-      <div class="card" style="padding:14px">
-        <h3 style="margin:0 0 6px;font-size:14px">🎯 執雞雷達 — 一閃即逝率</h3>
-        <div class="hint" style="margin-bottom:8px">放出後一批（~4分鐘）內已被攞走嘅比例 = 搶手程度</div>
-        <div id="an-flash"></div>
-      </div>
-      <div class="card" style="padding:14px">
-        <h3 style="margin:0 0 6px;font-size:14px">⏱️ 執雞視窗 — 場次存活時間</h3>
-        <div class="hint" style="margin-bottom:8px">放出後幾耐被攞走 / 過期（每批 ≈ 4 分鐘）</div>
-        <div id="an-lifespan"></div>
-      </div>
-      <div class="card" style="padding:14px">
-        <h3 style="margin:0 0 6px;font-size:14px">🛋️ 滯留場 — 而家去仲執到</h3>
-        <div class="hint" style="margin-bottom:8px">連續多批都喺度冇人攞嘅場（實時，仲未有人訂）</div>
-        <div id="an-stale"></div>
-      </div>
-    </div>
-
-    <!-- 3️⃣ 時間熱力圖 -->
-    <div class="card" style="padding:14px;margin-bottom:18px">
-      <h3 style="margin:0 0 10px;font-size:14px">🕐 放場時間熱力圖（發現時段）</h3>
-      <div id="an-heat" style="display:grid;grid-template-columns:repeat(24,1fr);gap:2px"></div>
-      <div class="hint" style="margin-top:6px">0時 → 23時 · 顏色越綠 = 該時段越多放場被發現</div>
-    </div>
-    <div class="card" style="padding:14px;margin-bottom:18px">
-      <h3 style="margin:0 0 10px;font-size:14px">📅 放場日期分佈（未來可訂日子）</h3>
-      <div id="an-dates"></div>
-    </div>
-
-    <!-- 5️⃣ 放場王識別 -->
-    <div class="card" style="padding:14px;margin-bottom:18px">
-      <h3 style="margin:0 0 6px;font-size:14px">👑 放場王識別 — 疑似反覆放訂行為</h3>
-      <div class="hint" style="margin-bottom:8px">同一場館+時段「放 → 被訂走 → 再放」反覆出現（可能係炒家測試市場 / 團體放異動）</div>
-      <div id="an-king"></div>
-    </div>
-
-    <!-- 7️⃣ 搶場大戰 -->
-    <div class="card" style="padding:14px">
-      <h3 style="margin:0 0 6px;font-size:14px">⏰ 搶場大戰 — 07:00-07:30 day-7 開賣實錄</h3>
-      <div class="hint" style="margin-bottom:8px">每日朝早 07:00（智方便）/ 07:15（一般）day-7 開賣 — 記錄頭 35 分鐘每 2 分鐘邊個場被搶走幾多（時間序 = 預訂先後次序）</div>
-      <div id="an-grab">⏳ 載入中…</div>
-    </div>
-  </div>
 
   <div class="panel" id="panel-apps" role="tabpanel" aria-label="apps">
     <div class="card" style="padding:0;overflow:hidden;margin-bottom:18px">
@@ -486,7 +351,7 @@ footer a:hover { text-decoration: underline; }
           <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
             <div style="font-size:20px;margin-bottom:6px">🔔</div>
             <b style="font-size:14px">放場即時通知</b>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">ESP32 每 90 秒 poll 嘅偵測 feed，有場放出即刻提示</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">場地一有放出即刻提示</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
             <div style="font-size:20px;margin-bottom:6px">🏊</div>
@@ -520,397 +385,6 @@ footer a:hover { text-decoration: underline; }
 <script>
 const esc=s=>String(s??'').replace(/["'&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',[String.fromCharCode(34)]:'&quot;',"'":'&#39;'})[c]);
 
-// ============================================================
-// 📊 放場分析（v1）— 純前端計算，唔加 Worker 負擔
-// ============================================================
-let analyzeData = null;
-let histMonths = [];      // 已載入嘅月度永久檔 [{m,e,...}]
-let anRange = 'week';     // week | month | all
-const AN_RANGE_DAYS = { week: 7, month: 30 };   // 事件時間過濾天數（all = 不限）
-
-function anRangeBatches() {
-  // 統一回傳批次格式 [{t, r:[...]}] — hist 事件轉返單批格式（fS→first batch, lS→last batch）
-  const days = AN_RANGE_DAYS[anRange] || 30;
-  // hist（永久檔）過濾 + notif-state 最新 60 批合併（hist 寫入有 30min throttle，未入 hist 嘅新批由 notif-state 補）
-  const histB = histBatches(histMonths).filter(b => b._days !== undefined ? b._days <= days : true);
-  const liveB = (analyzeData && Array.isArray(analyzeData.b) ? analyzeData.b : []).map(b => ({ t: b.t, r: b.r || [], _days: (liveBatchFullTs(b.t).getTime() - Date.now()) / 86400000 }));
-  const filtered = liveB.filter(b => b._days <= days);
-  return histB.concat(filtered).sort((a, b) => a.t.localeCompare(b.t));
-}
-
-// notif-state 批次 t 係「MM-DD HH:MM」— 加返年份前綴做年齡計算（跨年：未來時間 = 舊年批次）
-function liveBatchFullTs(t) {
-  const y = new Date(Date.now() + 8 * 3600000).getUTCFullYear();
-  let d = new Date(`${y}-${t.replace(' ', 'T')}:00+08:00`);
-  if (d.getTime() - Date.now() > 86400000) d = new Date(`${y-1}-${t.replace(' ', 'T')}:00+08:00`);  // 未來 >1日 = 跨年舊批
-  return d;
-}
-
-// 事件 fS（YYYY-MM-DD HH:MM）距今幾多日（HKT）
-function anEventAgeDays(ts) {
-  // hist fS 格式 YYYY-MM-DD HH:MM（HKT）
-  const d = new Date(ts.replace(' ', 'T') + ':00+08:00');
-  return (Date.now() - d.getTime()) / 86400000;
-}
-// hist 事件 → pseudo-batches：每個事件展開做一個「first_seen 批」+「消失標記」（用 lS 做消失時間）
-function histBatches(months) {
-  const out = [];
-  for (const m of months) {
-    for (const k of Object.keys(m.e || {})) {
-      const ev = m.e[k];
-      const age = anEventAgeDays(ev.fS);   // fS 已係完整 YYYY-MM-DD HH:MM
-      const b1 = { t: ev.fS.slice(5), r: [{ s: ev.s, d: ev.d, v: ev.v, l: ev.l, sm: ev.sm, em: ev.em, c: 1 }], _days: age };
-      out.push(b1);
-      if (ev.lS && ev.lS !== ev.fS) {
-        out.push({ t: ev.lS.slice(5), r: [], _days: anEventAgeDays(ev.lS) });   // 消失批（空 r = 上一批啲嘢唔見咗）
-      }
-    }
-  }
-  out.sort((a, b) => a.t.localeCompare(b.t));
-  return out;
-}
-
-async function loadAnalyze(force) {
-  const btn = document.getElementById('an-refresh');
-  if (btn) btn.textContent = '⏳ 分析中…';
-  // notif-state（最新 60 批）— 獨立 try，hist 失敗都唔影響
-  try {
-    analyzeData = await fetchFeed('esp32/notif-state.json');
-  } catch (e) { analyzeData = null; }
-  // hist 永久檔（由本月倒返落去，直到 404）— 失敗唔會清走 notif-state
-  try {
-    const now = new Date();
-    const months = [];
-    for (let i = 0; i < 60; i++) {   // 最多 60 個月（5年）
-      const d0 = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const m = `${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}`;
-      try {
-        const mjson = await fetchFeed(`esp32/hist/${m}.json`);
-        months.push(mjson);
-      } catch (e) { break; }
-    }
-    months.reverse();
-    histMonths = months;
-    const info = document.getElementById('an-hist-info');
-    if (info) info.textContent = months.length ? `${months.length} 個月檔（${months[0].m} 起）· 共 ${months.reduce((s,m)=>s+(m.n||0),0)} 個事件` : '未有任何永久檔';
-  } catch (e) { histMonths = []; }
-  // ⏰ 搶場大戰數據（同 fetch 任何 range）
-  try {
-    grabData = await fetchFeed('esp32/grab.json');
-  } catch (e) { grabData = null; }
-  renderAnalyze();
-  renderGrab();
-  if (btn) btn.textContent = '🔄 重新分析';
-}
-
-// ===== ⏰ 搶場大戰 render =====
-let grabData = null;
-const GRAB_ICON = { badminton: '🏸', basketball: '🏀', volleyball: '🏐', tennis: '🎾', 'turf-soccer-pitch': '⚽' };
-function renderGrab() {
-  const el = document.getElementById('an-grab');
-  if (!el) return;
-  if (!grabData || !Array.isArray(grabData.log)) {
-    el.innerHTML = '<div class="hint">⏳ 仲未收集到數據 — 每日朝早 06:50 開始記錄，07:36 完成當日報告。明早之後返嚟睇！</div>';
-    return;
-  }
-  const total = grabData.total || grabData.log.reduce((s, e) => s + e.n, 0);
-  // 聚合場次（先後次序 = 第一次被記錄搶走嘅時間）
-  const seq = {};
-  for (const e of grabData.log) {
-    for (const r of e.r) {
-      const k = `${r.s}|${r.v}|${r.l}|${r.sm}`;
-      if (!seq[k]) seq[k] = { ...r, t0: e.t, tot: 0 };
-      seq[k].tot += r.old - r.nw;
-    }
-  }
-  const rows = Object.values(seq).sort((a, b) => a.t0.localeCompare(b.t0));
-  // 時間線：每個 poll tick 幾多場被搶
-  const ticks = grabData.log.map(e => ({ t: e.t, n: e.n }));
-  let html = `<div class="hint" style="margin-bottom:10px">📅 ${grabData.d} · 頭 35 分鐘共 <b style="color:var(--red)">${total}</b> 場被搶走 · ${rows.length} 個場次</div>`;
-  // 時間線 bars
-  html += '<div style="margin-bottom:12px"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">每個時刻被搶走場數：</div>';
-  const maxN = Math.max(...ticks.map(t => t.n), 1);
-  for (const t of ticks) {
-    const w = Math.round(t.n / maxN * 100);
-    html += `<div style="display:flex;align-items:center;gap:8px;margin:3px 0">
-      <span style="flex:0 0 52px;font-size:11px;color:var(--muted)">${t.t}</span>
-      <span style="flex:1;height:12px;background:linear-gradient(90deg,var(--red) ${w}%,transparent ${w}%);border-radius:3px;min-width:1px"></span>
-      <span style="flex:0 0 40px;font-size:11px;font-weight:700;color:var(--red)">${t.n} 場</span></div>`;
-  }
-  html += '</div>';
-  // 場次先後次序表（Top 15）
-  html += '<div style="font-size:12px;color:var(--muted);margin-bottom:6px">搶場先後次序（最快被搶 = 最多人爭）：</div>';
-  html += '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:var(--muted);text-align:left">';
-  html += '<th style="padding:4px">#</th><th style="padding:4px">被搶時間</th><th style="padding:4px">場館</th><th style="padding:4px">時段</th><th style="padding:4px">被搶場數</th></tr></thead><tbody>';
-  rows.slice(0, 15).forEach((r, i) => {
-    const icon = GRAB_ICON[r.s] || '🏟️';
-    html += `<tr><td style="padding:4px">${i + 1}</td>
-      <td style="padding:4px;color:var(--red);font-weight:600">${r.t0}</td>
-      <td style="padding:4px">${icon} ${r.v}${r.l ? ' <span style="color:var(--muted)">' + r.l + '</span>' : ''}</td>
-      <td style="padding:4px">${r.sm}-${r.em}</td>
-      <td style="padding:4px;font-weight:700">-${r.tot}</td></tr>`;
-  });
-  html += '</tbody></table>';
-  if (rows.length > 15) html += `<div class="hint" style="margin-top:6px">…另有 ${rows.length - 15} 個場次</div>`;
-  el.innerHTML = html;
-}
-// range pills
-document.querySelectorAll('.an-range').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.an-range').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
-  anRange = b.dataset.range;
-  loadAnalyze(true);
-}));
-
-function anHm(mins) {
-  const h = Math.floor(mins / 60) % 24, m = mins % 60;
-  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
-}
-function anSlot(mins) {
-  const h = Math.floor(mins / 60);
-  return `${String(h).padStart(2,'0')}:00-${String((h+1)%24).padStart(2,'0')}:00`;
-}
-function anSportIcon(s) {
-  return ({ badminton:'🏸', basketball:'🏀', volleyball:'🏐', tennis:'🎾', 'turf-soccer-pitch':'⚽' })[s] || '•';
-}
-function anSportName(s) {
-  return ({ badminton:'羽毛球', basketball:'籃球', volleyball:'排球', tennis:'網球', 'turf-soccer-pitch':'草地足球' })[s] || s;
-}
-// bar chart 渲染（返回 HTML 字串）
-function anBarsHtml(rows, opts) {
-  opts = opts || {};
-  const max = Math.max(1, ...rows.map(r => r.v));
-  const colors = opts.colors || ['var(--accent)'];
-  return rows.map((r, i) => {
-    const pct = Math.round(r.v / max * 100);
-    const col = opts.colorBy ? opts.colorBy(r, i) : colors[i % colors.length];
-    const kText = String(r.k);
-    const subHtml = r.sub ? ' <span style="color:var(--muted);font-size:10px">' + r.sub + '</span>' : '';
-    // [#13] 只對純文字 k 做截斷，唔好切爛 sub 的 <span> tag
-    const label = (kText.length > 22 ? kText.slice(0, 21) + '…' : kText) + subHtml;
-    const safeK = (kText + (r.sub ? ' ' + r.sub : '')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
-      <span style="flex:0 0 40%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${safeK}">${label}</span>
-      <span style="flex:1;height:14px;background:#222;border-radius:4px;overflow:hidden">
-        <span style="display:block;height:100%;width:${pct}%;background:${col};border-radius:4px"></span>
-      </span>
-      <span style="flex:0 0 auto;font-size:12px;color:var(--text);font-weight:600">${r.t ?? r.v}</span>
-    </div>`;
-  }).join('');
-}
-
-function renderAnalyze() {
-  const hasLive = analyzeData && Array.isArray(analyzeData.b) && analyzeData.b.length > 0;
-  if (histMonths.length === 0 && !hasLive) {
-    document.getElementById('an-summary').innerHTML = '<div class="card" style="padding:14px">⏳ 暫時未有放場記錄</div>';
-    return;
-  }
-  const batches = anRangeBatches();
-  if (batches.length === 0) {
-    document.getElementById('an-summary').innerHTML = '<div class="card" style="padding:14px">⏳ 呢個時間範圍暫時未有放場記錄</div>';
-    return;
-  }
-  // 攤平
-  const rows = [];
-  batches.forEach((batch, bi) => {
-    (batch.r || []).forEach(r => rows.push({ ...r, bt: batch.t, bi }));
-  });
-  const total = rows.length;
-
-  // 數據時窗
-  const win = document.getElementById('an-window');
-  const RANGE_LABEL = { week: '最近 7 天', month: '最近一個月' };
-  if (win) win.textContent = `分析緊 ${RANGE_LABEL[anRange] || anRange}：${total} 個放場事件（${batches[0]?.t || '—'} → ${batches[batches.length-1]?.t || '—'}）`;
-
-  // ---------- 6️⃣ 每日摘要 ----------
-  const byDate = {};
-  rows.forEach(r => { byDate[r.d] = (byDate[r.d] || 0) + 1; });
-  const dates = Object.keys(byDate).sort();
-  const today = new Date().toISOString().slice(0, 10);
-  const sumEl = document.getElementById('an-summary');
-  const latestDate = dates[dates.length - 1];
-  const prevDate = dates[dates.length - 2];
-  const trend = (byDate[latestDate] || 0) - (byDate[prevDate] || 0);
-  const arrow = trend > 0 ? '↑' : (trend < 0 ? '↓' : '→');
-  const arrowCol = trend > 0 ? 'var(--green)' : (trend < 0 ? 'var(--yellow)' : 'var(--muted)');
-  // 最搶手運動
-  const bySport = {};
-  rows.forEach(r => { bySport[r.s] = (bySport[r.s] || 0) + 1; });
-  const hotSport = Object.entries(bySport).sort((a, b) => b[1] - a[1])[0];
-  // 熱門時段
-  const bySlot = {};
-  rows.forEach(r => { const k = Math.floor(r.sm / 60); bySlot[k] = (bySlot[k] || 0) + 1; });
-  const hotSlot = Object.entries(bySlot).sort((a, b) => b[1] - a[1])[0];
-  sumEl.innerHTML = `
-    <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted)">放場總數</div><div style="font-size:24px;font-weight:700">${total}</div><div style="font-size:11px;color:var(--muted)">${batches.length} 批記錄</div></div>
-    <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted)">最新一日（${latestDate || '—'}）</div><div style="font-size:24px;font-weight:700;color:${arrowCol}">${byDate[latestDate] || 0} ${arrow}</div><div style="font-size:11px;color:var(--muted)">對比 ${prevDate || '—'}</div></div>
-    <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted)">最搶手運動</div><div style="font-size:22px;font-weight:700">${anSportIcon(hotSport[0])} ${anSportName(hotSport[0])}</div><div style="font-size:11px;color:var(--muted)">${hotSport[1]} 個（${Math.round(hotSport[1]/total*100)}%）</div></div>
-    <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted)">最多人放嘅時段</div><div style="font-size:20px;font-weight:700">${anSlot(hotSlot[0] * 60)}</div><div style="font-size:11px;color:var(--muted)">${hotSlot[1]} 個放場</div></div>`;
-
-  // ---------- 1️⃣ 五大排名 ----------
-  // 體育館
-  const vCount = {};
-  rows.forEach(r => { vCount[r.v] = (vCount[r.v] || 0) + 1; });
-  const vRows = Object.entries(vCount).sort((a, b) => b[1] - a[1]).slice(0, 10)
-    .map(([k, v]) => ({ k, v, t: v }));
-  document.getElementById('an-venues').innerHTML = anBarsHtml(vRows, { colorBy: (r, i) => i < 3 ? 'var(--green)' : 'var(--accent)' });
-
-  // 運動分佈（用 emoji bar）
-  const sRows = Object.entries(bySport).sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => ({ k: anSportIcon(k) + ' ' + anSportName(k), v, t: `${v} (${Math.round(v/total*100)}%)` }));
-  document.getElementById('an-sports').innerHTML = anBarsHtml(sRows, { colorBy: (r, i) => i === 0 ? 'var(--green)' : 'var(--accent)' });
-
-  // 熱門時段
-  const slotRows = Object.entries(bySlot).sort((a, b) => b[1] - a[1]).slice(0, 8)
-    .map(([k, v]) => ({ k: anSlot(k * 60), v, t: v }));
-  document.getElementById('an-slots').innerHTML = anBarsHtml(slotRows, { colorBy: (r, i) => i === 0 ? 'var(--green)' : 'var(--accent)' });
-
-  // ---------- 2️⃣ 執雞雷達（一閃即逝率）----------
-  // 場次 key = 場館+位置+日期+開始時間（同場同時段 = 同一場次）
-  const seen = {};
-  batches.forEach((batch, bi) => {
-    (batch.r || []).forEach(r => {
-      const k = `${r.v}|${r.l || ''}|${r.d}|${r.sm}`;
-      if (!(k in seen)) seen[k] = { first: bi, count: 0, s: r.s, dead: false };
-      seen[k].count++;
-    });
-  });
-  // 存活時間：每個場次只在「第一次消失」嗰批計一次
-  const lifeBy = {};
-  const alive = new Set(Object.keys(seen));
-  batches.forEach((batch, bi) => {
-    const keys = new Set((batch.r || []).map(r => `${r.v}|${r.l || ''}|${r.d}|${r.sm}`));
-    // 先移除：之前 alive 但今批唔見咗
-    for (const k of [...alive]) {
-      if (!keys.has(k)) {
-        const o = seen[k];
-        const life = bi - o.first;
-        if (life > 0) (lifeBy[o.s] = lifeBy[o.s] || []).push(life);
-        o.dead = true;
-        alive.delete(k);
-      }
-    }
-    keys.forEach(k => { if (seen[k]) alive.add(k); });
-  });
-  const sportTotals = {};
-  Object.values(seen).forEach(o => { sportTotals[o.s] = (sportTotals[o.s] || 0) + 1; });
-  // 計一閃即逝：只出現過一批嘅場次
-  const flashCount = {};
-  Object.values(seen).forEach(o => {
-    if (o.count === 1) flashCount[o.s] = (flashCount[o.s] || 0) + 1;
-  });
-  const flashFinal = Object.entries(sportTotals).map(([s, tot]) => ({
-    k: anSportIcon(s) + ' ' + anSportName(s), v: flashCount[s] || 0, tot,
-    pct: Math.round((flashCount[s] || 0) / tot * 100)
-  })).sort((a, b) => b.pct - a.pct);
-  document.getElementById('an-flash').innerHTML = flashFinal.map(r => `
-    <div style="margin:6px 0">
-      <div style="display:flex;justify-content:space-between;font-size:12px">
-        <span>${r.k}</span><span style="color:var(--muted)">${r.v}/${r.tot} 場</span>
-      </div>
-      <div style="height:12px;background:#222;border-radius:4px;overflow:hidden;margin-top:2px">
-        <div style="height:100%;width:${r.pct}%;background:${r.pct >= 80 ? 'var(--yellow)' : (r.pct >= 60 ? 'var(--accent)' : 'var(--green)')}"></div>
-      </div>
-      <div style="font-size:11px;color:var(--muted);margin-top:1px">${r.pct}% 放咗一批就冇（最搶手）</div>
-    </div>`).join('');
-
-  // ---------- 4️⃣ 執雞視窗（存活時間）----------
-  const lifeEl = document.getElementById('an-lifespan');
-  const allLives = Object.values(lifeBy).flat();
-  if (allLives.length) {
-    const sorted = [...allLives].sort((a, b) => a - b);
-    const med = sorted[Math.floor(sorted.length / 2)];
-    const medMin = med * 4;
-    let html = `<div style="font-size:13px;margin-bottom:8px">🎯 中位存活 <b style="color:var(--green);font-size:18px">${medMin} 分鐘</b>（${med} 批）</div>`;
-    html += `<div style="font-size:12px;color:var(--muted);margin-bottom:8px">最快 ${Math.min(...sorted)*4} 分鐘 · 最長 ${Math.max(...sorted)*4} 分鐘</div>`;
-    html += `<div style="background:#1a1f27;border-left:3px solid var(--green);padding:8px 10px;font-size:12px;border-radius:4px">💡 收到通知後 <b>${medMin} 分鐘內</b>行動先最穩陣 —— 超過就大機會畀人搶走。</div>`;
-    // 按運動
-    const perSport = Object.entries(lifeBy).map(([s, arr]) => {
-      const so = [...arr].sort((a, b) => a - b);
-      return { k: anSportIcon(s) + ' ' + anSportName(s), v: so[Math.floor(so.length / 2)] * 4, n: arr.length };
-    }).sort((a, b) => b.v - a.v);
-    html += `<div style="margin-top:10px">${anBarsHtml(perSport.map(r => ({ k: r.k, v: r.v, t: `${r.v}分` })), { colorBy: (r, i) => i === 0 ? 'var(--green)' : 'var(--accent)' })}</div>`;
-    lifeEl.innerHTML = html;
-  } else {
-    lifeEl.innerHTML = '<div class="hint">⏳ 暫時未有場次消失數據（需要多幾批先有得分析）</div>';
-  }
-
-  // ---------- 滯留場（仲喺度冇人攞）----------
-  const lastIdx = batches.length - 1;
-  // 滯留場 = 最後一批仍然出現 + 已經持續多批（有人想訂但未有人成功）
-  const lastKeys = new Set((batches[lastIdx].r || []).map(r => `${r.v}|${r.l || ''}|${r.d}|${r.sm}`));
-  const staleRows = Object.entries(seen).filter(([k, o]) => lastKeys.has(k) && o.count >= 2)
-    .map(([k, o]) => {
-      const [v, l, d, sm] = k.split('|');
-      return { k: `${v}${l && l !== 'undefined' ? ' · ' + l : ''}`, v: o.count, sm: parseInt(sm), d, s: o.s,
-               since: lastIdx - o.first };
-    })
-    .sort((a, b) => b.v - a.v || a.sm - b.sm).slice(0, 8);
-  document.getElementById('an-stale').innerHTML = staleRows.length ? staleRows.map(r => `
-    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #222;font-size:12px">
-      <span>${anSportIcon(r.s)} ${r.k}</span>
-      <span style="color:var(--muted);white-space:nowrap">${anHm(r.sm)} · ${r.d.slice(5)} · 留咗${r.v}批</span>
-    </div>`).join('') + '<div class="hint" style="margin-top:6px">💡 呢啲場連續多批都冇人訂 — 而家去可能仲執到</div>'
-    : '<div class="hint">⏳ 暫時冇明顯滯留場</div>';
-
-  // ---------- 3️⃣ 時間熱力圖 ----------
-  const byHour = new Array(24).fill(0);
-  batches.forEach(batch => {
-    const hh = parseInt((batch.t.split(' ')[1] || '00:00').split(':')[0], 10);
-    if (!isNaN(hh)) byHour[hh] += (batch.r || []).length;
-  });
-  const hMax = Math.max(1, ...byHour);
-  document.getElementById('an-heat').innerHTML = byHour.map((v, h) => {
-    const p = v / hMax;
-    const bg = v === 0 ? '#1a1f27' : `rgba(29,185,84,${0.15 + p * 0.85})`;
-    return `<div title="${h}時: ${v} 個放場" style="background:${bg};height:32px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;color:${p > 0.5 ? '#04150a' : 'var(--muted)'}">${h}</div>`;
-  }).join('');
-
-  // ---------- 放場日期分佈（以今日做基準：當日 / 第2-7日）----------
-  const addDays = (ds, n) => new Date(new Date(ds + 'T00:00:00Z').getTime() + n * 86400000).toISOString().slice(0, 10);
-  const hkToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-  const dayBuckets = {};
-  const bucketLabels = [];
-  for (let n = 0; n <= 6; n++) {   // 當日 + 第2-7日 = 7 桶
-    const ds = addDays(hkToday, n);
-    dayBuckets[ds] = { label: n === 0 ? '當日' : '第' + (n + 1) + '日', v: 0, date: ds };
-    bucketLabels.push(ds);
-  }
-  let beyond = 0;
-  rows.forEach(r => {
-    if (dayBuckets[r.d]) dayBuckets[r.d].v++;
-    else beyond++;
-  });
-  const dRows = bucketLabels.map(ds => {
-    const b = dayBuckets[ds];
-    return { k: b.label, sub: ds.slice(5), v: b.v, t: b.v };
-  });
-  document.getElementById('an-dates').innerHTML = anBarsHtml(dRows, { colorBy: (r, i) => i === 0 && r.v > 0 ? 'var(--green)' : 'var(--accent)' });
-  if (beyond > 0) document.getElementById('an-dates').innerHTML += `<div class="hint" style="margin-top:6px">ℹ️ 另有 ${beyond} 個放場喺第 8 日或之後（未開賣）</div>`;
-
-  // ---------- 5️⃣ 放場王識別（反覆放訂）----------
-  // 同一場次出現喺唔同批（count > 1）= 反覆出現
-  const repeat = Object.entries(seen).map(([k, o]) => {
-    const [v, l, d, sm] = k.split('|');
-    return { v, l, d, sm: parseInt(sm), count: o.count, s: o.s };
-  }).filter(r => r.count >= 2).sort((a, b) => b.count - a.count).slice(0, 10);
-  document.getElementById('an-king').innerHTML = repeat.length ? `
-    <table style="width:100%;border-collapse:collapse;font-size:12px">
-      <thead><tr style="color:var(--muted);text-align:left">
-        <th style="padding:4px">場館</th><th style="padding:4px">日期</th><th style="padding:4px">時段</th><th style="padding:4px">反覆次數</th>
-      </tr></thead>
-      <tbody>${repeat.map(r => `<tr style="border-top:1px solid #222">
-        <td style="padding:4px">${anSportIcon(r.s)} ${r.v}</td>
-        <td style="padding:4px;color:var(--muted)">${r.d.slice(5)}</td>
-        <td style="padding:4px">${anHm(r.sm)}</td>
-        <td style="padding:4px"><b style="color:var(--yellow)">${r.count}x</b></td>
-      </tr>`).join('')}</tbody>
-    </table>
-    <div class="hint" style="margin-top:6px">💡 同一場館+時段重複出現 = 放咗→被訂走→再放。可能係炒家試價，或者團體輪流放場。</div>`
-    : '<div class="hint">⏳ 暫時冇明顯反覆放場模式（需要多啲數據）</div>';
-}
-
-document.getElementById('an-refresh').addEventListener('click', () => loadAnalyze(true));
 
 // ---------- CLICK-TO-SORT（4 個 table 通用） ----------
 const sortState = {}; // tableId -> {key, dir}
@@ -1368,7 +842,7 @@ function fmtMin(m) { return String(Math.floor(m/60)).padStart(2,'0') + ':' + Str
 
 async function loadChanges() {
   try {
-    changesData = await fetchFeed('esp32/changes.json');
+    changesData = await fetchFeed('data/changes.json');
   } catch (e) {
     changesData = { g: null, prev: {}, sports: {} };
   }
@@ -1447,162 +921,7 @@ function exportChanges() {
   download(`smartplay-changes-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
 }
 
-// ---------- ESP32 視角（放場通知器 — 純 changes-eve.json 對照） ----------
-// ESP32 v2.1 唔再看 today.json 場次清單 — 純粹 beep-on-release。
-// 呢個 tab 顯示 changes-eve.json 內容 = ESP32 會 beep 嘅嘢。
-let espEve = null;
 
-let espBrowse = null;
-async function loadEspFeeds() {
-  $('#e-refresh').textContent = '⏳ 拉緊...';
-  const [eve, browse] = await Promise.all([
-    fetchFeed('esp32/changes-eve.json').catch(() => null),
-    fetchFeed('esp32/browse.json').catch(() => null),
-  ]);
-  espEve = eve; espBrowse = browse;
-  $('#e-refresh').textContent = '🔄 重新拉 ESP32 feed';
-  renderEsp();
-}
-
-function renderEsp() {
-  const tbody = $('#e-table tbody');
-  tbody.innerHTML = '';
-  let nRelease = 0, nLost = 0;
-  const dateWd = iso => iso ? iso.slice(5) + ' ' + weekdayCN(iso) : '?';
-
-  if (espEve && espEve.sports) {
-    for (const [sp, changes] of Object.entries(espEve.sports)) {
-      const s = SPORTS[sp] || { icon: '•', name: sp };
-      for (const c of (changes || [])) {
-        const [date, venue, loc, sm, em, kind, oldC, newC] = c;
-        const isRelease = (kind === 'chg' && newC > oldC) || kind === 'new';
-        if (isRelease) nRelease++; else nLost++;
-        let chHtml;
-        if (isRelease)            chHtml = `📈 ${oldC}→${newC} 場 🔔 beep`;
-        else if (kind === 'gone') chHtml = `❌ 消失（原本 ${oldC}）`;
-        else                      chHtml = `📉 ${oldC}→${newC} 場`;
-        const cls = isRelease ? 'c3' : 'c0';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
-          <td>${dateWd(date)}</td>
-          <td>${venue}</td>
-          <td>${loc || '—'}</td>
-          <td>${fmtMin(sm)}-${fmtMin(em)}</td>
-          <td class="courts ${cls}">${chHtml}</td>`;
-        tbody.appendChild(tr);
-      }
-    }
-  }
-  if (tbody.children.length === 0) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="6" style="text-align:center;color:var(--muted);padding:24px">
-      而家冇任何放場／變化 — ESP32 會保持靜默 ✅<br>
-      <small>有人取消／放返場出嚟嗰刻，呢度會即刻出現一行 📈，同時 ESP32 beep</small></td>`;
-    tbody.appendChild(tr);
-  }
-
-  const cGen = espEve ? espEve.g : '❌ 載入失敗';
-  const prevTs = espEve && espEve.prev ? Object.values(espEve.prev)[0] : null;
-  $('#e-stats').innerHTML = `
-    <div class="stat"><b style="color:#2ea043">${nRelease}</b><span>📈 會 beep 🔔</span></div>
-    <div class="stat"><b style="color:#f85149">${nLost}</b><span>📉 唔會 beep</span></div>
-    <div class="stat"><b style="font-size:13px">${prevTs || '—'}</b><span>對比上一鏡像 (HKT)</span></div>
-    <div class="stat"><b style="font-size:13px">${cGen}</b><span>changes-eve 生成 (HKT)</span></div>`;
-}
-
-$('#e-refresh').addEventListener('click', loadEspFeeds);
-
-// ---------- CYD 實機狀態（ESP32 屏上報 → status.json / status-history.json） ----------
-let cydStatus = null, cydHistory = null;
-
-async function loadCyds(force) {
-  if (!force && cydStatus !== null) { renderCyds(); return; }
-  try {
-    const pulls = [
-      fetchFeed('esp32/status.json').catch(() => null),
-      fetchFeed('esp32/status-history.json').catch(() => null),
-    ];
-    if (!espBrowse) pulls.push(fetchFeed('esp32/browse.json').catch(() => null));
-    const [sR, hR, bR] = await Promise.all(pulls);
-    cydStatus = sR; cydHistory = hR;
-    if (bR) espBrowse = bR;
-  } catch (e) {}
-  renderCyds();
-}
-
-function renderCyds() {
-  const hasData = !!(cydStatus && cydStatus.ts);
-  const staleMin = hasData ? (Date.now() - new Date(cydStatus.ts).getTime()) / 60000 : Infinity;
-  const online = staleMin < 15;   // v1.3 每 5 分鐘報告一次，15 分鐘門檻容錯
-  $('#ec-stats').innerHTML = `
-    <div class="stat"><b style="color:${hasData ? (online ? '#2ea043' : '#f85149') : 'var(--muted)'}">${hasData ? (online ? '🟢 在線' : '🔴 離線 ' + Math.round(staleMin) + ' 分') : '— 未有報告'}</b><span>連線狀態</span></div>
-    <div class="stat"><b>${cydStatus ? (cydStatus.district || '—') : '—'}</b><span>目前區份</span></div>
-    <div class="stat"><b>${cydStatus ? (cydStatus.rows || 0) : 0}</b><span>符合場次</span></div>
-    <div class="stat"><b>${cydHistory ? cydHistory.n : 0}</b><span>歷史記錄</span></div>
-    ${cydStatus && cydStatus.rssi ? `<div class="stat"><b>${cydStatus.rssi} dBm</b><span>WiFi 訊號</span></div>` : ''}
-    ${cydStatus && cydStatus.fw ? `<div class="stat"><b style="font-size:13px;color:${online ? '#2ea043' : 'var(--muted)'}">${cydStatus.fw}</b><span>韌體版本</span></div>` : ''}
-    ${cydStatus && cydStatus.up ? `<div class="stat"><b>${Math.floor(cydStatus.up/60)} 分</b><span>板子運行</span></div>` : ''}
-    ${cydStatus && cydStatus.heap ? `<div class="stat"><b>${Math.round(cydStatus.heap/1024)} KB</b><span>可用記憶體</span></div>` : ''}
-    ${cydStatus && cydStatus.g ? `<div class="stat"><b style="font-size:13px">${cydStatus.g.slice(11,16)}</b><span>上次報告</span></div>` : ''}`;
-
-  // 屏重演 — 用 CYD 上報嘅 filter 套返落 browse.json（同 CYD drawPage 同一數據源）
-  const body = $('#ec-body'), hdr = $('#ec-hdr'), foot = $('#ec-foot');
-  if (!hasData) {
-    body.innerHTML = '<div style="color:#555;text-align:center;margin-top:40%">未有報告<br><small style="color:#444">等 ESP32 v1.3 首次上線報告</small></div>';
-    hdr.innerHTML = '<span>—</span><span></span>';
-    foot.innerHTML = '<span></span><span></span>';
-  } else {
-    const dateLabel = cydStatus.date === 'ALL' ? '全部日子' : (cydStatus.date || '');
-    hdr.innerHTML = `<span>${cydStatus.district || '—'}</span><span>${dateLabel}</span>`;
-    foot.innerHTML = `<span>頁 ${(cydStatus.page || 0) + 1}/${cydStatus.pages || 1}</span><span>${(cydStatus.g || '').slice(11)}</span>`;
-    let rows = [];
-    if (espBrowse && espBrowse.r) {
-      rows = espBrowse.r.filter(r => {
-        const vd = (espBrowse.v[r[0]] || '').split('|')[1];
-        if (cydStatus.district && vd !== cydStatus.district) return false;
-        if (cydStatus.date !== 'ALL' && dateLabel && espBrowse.d[r[2]] !== dateLabel) return false;
-        return true;
-      });
-    }
-    if (rows.length === 0) {
-      body.innerHTML = '<div style="color:#555;text-align:center;margin-top:40%">呢個時段冇場</div>';
-    } else {
-      const totalPages = Math.max(1, Math.ceil(rows.length / 4));
-      const page = (cydStatus.page || 0) % totalPages;
-      const iconOf = si => (espBrowse.k || [])[si] || '•';
-      body.innerHTML = rows.slice(page * 4, page * 4 + 4).map(r => {
-        const [vi, si, di, sm, em, courts] = r;
-        const venue = (espBrowse.v[vi] || '').split('|')[0];
-        return `<div style="margin-bottom:12px">
-          <div style="color:#b5e853;font-size:11px">${iconOf(si)} ${espBrowse.d[di] || ''}</div>
-          <div style="color:#fff;font-size:13px;font-weight:600">${venue}</div>
-          <div style="color:#ffd75e;font-size:12px">${fmtMin(sm)} · ${courts} 場</div>
-        </div>`;
-      }).join('');
-    }
-  }
-
-  // 歷史表
-  const rangeH = parseInt($('#ec-range').value);
-  const now = Date.now();
-  let h = (cydHistory && cydHistory.h) || [];
-  if (rangeH === 10) h = h.slice(-10);   // 最近 10 條上報
-  else if (rangeH > 0) h = h.filter(x => now - new Date(x.ts).getTime() <= rangeH * 3600 * 1000);
-  const tb = $('#ec-table tbody');
-  tb.innerHTML = h.length === 0
-    ? '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">冇記錄</td></tr>'
-    : h.slice().reverse().map(x => `<tr>
-        <td>${x.hk || x.ts}</td>
-        <td>${x.district || ''}</td>
-        <td>${x.date === 'ALL' ? '全部日子' : (x.date || '')}</td>
-        <td>${(x.page || 0) + 1}/${x.pages || 1}</td>
-        <td>${x.line || ''}</td>
-        <td class="courts">${x.rows || 0}</td>
-      </tr>`).join('');
-}
-
-$('#ec-range').addEventListener('change', () => renderCyds());
-$('#ec-refresh').addEventListener('click', () => loadCyds(true));
 
 // ---------- ACTIVITY ----------
 let activityData = [];
@@ -1711,7 +1030,7 @@ async function loadSessions() {
     Object.keys(SPORTS).forEach(k => sel.add(new Option(SPORTS[k].icon + ' ' + SPORTS[k].name, k)));
   }
   try {
-    sessionsData = await fetchFeed('esp32/sessions.json');
+    sessionsData = await fetchFeed('data/sessions.json');
     renderSessions();
   } catch (e) {
     console.warn('⚠️ sessions.json 載入失敗: ' + e.message);
@@ -1841,10 +1160,7 @@ document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => {
   document.getElementById('panel-' + b.dataset.tab).classList.add('active');
   if (b.dataset.tab === 'activity' && activityData.length === 0) loadActivity();
   if (b.dataset.tab === 'changes' && changesData === null) loadChanges();
-  if (b.dataset.tab === 'esp' && espEve === null) loadEspFeeds();
-  if (b.dataset.tab === 'esp') loadCyds();
   if (b.dataset.tab === 'session' && sessionsData === null) loadSessions();
-  if (b.dataset.tab === 'analyze') loadAnalyze();
 });
 ['#f-search','#f-time'].forEach(s => $(s).addEventListener('input', () => { renderFacility(); }));
 $('#f-only').addEventListener('change', renderFacility);
@@ -1876,7 +1192,6 @@ async function pollMeta() {
         await loadAll();                       // 當前 sport + meta（lazy — 冇拉嘅 sport 唔重拉）
         if (changesData) await loadChanges();  // 已開過嘅 tab 先補拉
         if (sessionsData) await loadSessions();
-        if (espEve) await loadEspFeeds();
         myMetaUtc = meta.generated_utc;
         $('#ub-time').textContent = t.toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', hour12: false });
         $('#update-banner').classList.add('show');
