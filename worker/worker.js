@@ -1,5 +1,5 @@
 /**
- * SmartPLAY Live Mirror Worker — v2 time-windowed + ESP32 feed inline
+ * SmartPLAY Live Mirror Worker — v2 time-windowed + analytics feeds inline
  *
  * Cron triggers (see wrangler.toml):
  *   every 5 min  -> run only 06:00-17:59 HKT
@@ -7,9 +7,9 @@
  *   every 15 min -> run only 00:00-05:59 HKT
  * Outside its window a trigger exits immediately (no LCSD hits).
  *
- * Same run also builds the compact ESP32 feeds (fetch_esp32.py logic ported)
- * and commits data/ + esp32/ + meta.json in ONE commit. After a data commit
- * it dispatches the Pages deploy workflow so ESP32 feeds go live in ~1-2 min.
+ * Same run also builds the compact analytics feeds (changes / sessions / release history)
+ * and commits data/ + meta.json in ONE commit. After a data commit
+ * it dispatches the Pages deploy workflow so the site goes live in ~1-2 min.
  *
  * Secrets: env.GITHUB_PAT (wrangler secret)
  * Diff state: previous data files read from the repo via raw.githubusercontent.
@@ -19,11 +19,11 @@ const BASE = 'https://data.smartplay.lcsd.gov.hk/rest/cms/api/v1/publ/contents/o
 const DATASETS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-soccer-pitch', 'activity-prog'];
 const SITE_DATASETS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-soccer-pitch']; // 場地（每 */2 都跑）
 const ACTIVITY_DATASETS = ['activity-prog']; // 活動（每 15 分鐘先跑）
-const ESP_SPORTS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-soccer-pitch'];
-const ESP_ICONS = { badminton: '🏸', basketball: '🏀', volleyball: '🏐', tennis: '🎾', 'turf-soccer-pitch': '⚽' };
+const FEED_SPORTS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-soccer-pitch'];
+const FEED_ICONS = { badminton: '🏸', basketball: '🏀', volleyball: '🏐', tennis: '🎾', 'turf-soccer-pitch': '⚽' };
 const REPO = 'hkteddychan/smartplay-live';
 const BRANCH = 'main';
-// 數據分家（#140 D3）：data/ 同 esp32/ 嘅 JSON feed 雙寫去 orphan `data` branch，
+// 數據分家（#140 D3）：data/ 嘅 JSON feed 雙寫去 orphan `data` branch，
 // 令 main 唔再每分鐘因數據 commit 而肥大。過渡期兩邊都寫；cutover（見 #140 之五）先停 main。
 const DATA_BRANCH = 'data';
 // 讀取端過渡期雙讀順序：data 先（新），main 後（舊，雙寫期仍最新）
@@ -65,7 +65,7 @@ async function gh(env, method, path, body) {
   return resp.status === 204 ? null : resp.json();
 }
 
-// ================= compact feed helpers (ported from fetch_esp32.py) =================
+// ================= compact feed helpers (analytics feeds) =================
 function hkDateStr(offsetDays) {
   const d = new Date(Date.now() + 8 * 3600 * 1000 + offsetDays * 86400000);
   return d.toISOString().slice(0, 10);
@@ -333,22 +333,15 @@ function buildSessions(changesPayload, prevSessions, genHk, datesWindow) {
   return { g: genHk, s: all };
 }
 
-function buildEspFeeds(dataFiles, prevAvail, genHk, prevSessions) {
+function buildAnalyticsFeeds(dataFiles, prevAvail, genHk, prevSessions) {
   const datesWindow = Array.from({ length: 7 }, (_, i) => hkDateStr(i));
   const dateIdx = Object.fromEntries(datesWindow.map((d, i) => [d, i]));
   const bookable = new Set(datesWindow.slice(0, 6));
 
   const changesPayload = { g: genHk, prev: {}, sports: {} };
   const availPayload = { g: genHk, sports: {} };
-  const evePayload = { g: genHk, prev: {}, sports: {} };
-  const bVenues = [], bRows = [];
-  const bVset = new Map();
-  const bDates = datesWindow.slice(0, 6).map(d => {
-    const dt = new Date(d + 'T12:00:00+08:00');
-    return d.slice(5) + ' ' + WD_CN[(dt.getUTCDay() + 6) % 7];
-  });
 
-  for (const sport of ESP_SPORTS) {
+  for (const sport of FEED_SPORTS) {
     const raw = dataFiles[`data/${sport}.json`];
     if (!raw) continue;
     const recs = JSON.parse(raw);
@@ -363,24 +356,10 @@ function buildEspFeeds(dataFiles, prevAvail, genHk, prevSessions) {
       changesPayload.prev[sport] = prevAvail.g || genHk;
     }
     changesPayload.sports[sport] = ch;
-    evePayload.sports[sport] = ch.filter(c => c[3] >= EVE_START_MIN && bookable.has(c[0]));
-    if (evePayload.sports[sport].length && changesPayload.prev[sport]) {
-      evePayload.prev[sport] = changesPayload.prev[sport];
-    }
     availPayload.sports[sport] = { v: digest.v, r: digest.r };
 
-    const si = ESP_SPORTS.indexOf(sport);
-    for (const row of c7.rows) {
-      const [vi, di, diDate, sm, em, courts] = row;
-      if (sm < EVE_START_MIN || diDate >= 6) continue;
-      const vname = c7.venues[vi];
-      if (!bVset.has(vname)) { bVset.set(vname, bVenues.length); bVenues.push(`${vname}|${c7.districts[di]}`); }
-      bRows.push([bVset.get(vname), si, diDate, sm, em, courts]);
-    }
   }
-  bRows.sort((a, b) => a[0] - b[0] || a[2] - b[2] || a[3] - b[3]);
 
-  const browsePayload = { g: genHk, k: ESP_SPORTS.map(s => ESP_ICONS[s]), d: bDates, v: bVenues, r: bRows };
   const sessions = buildSessions(changesPayload, prevSessions, genHk, datesWindow);
   // 公開 feed：只輸出有用欄位；state 檔存全量（含 events）
   const sessionsFeed = {
@@ -389,27 +368,24 @@ function buildEspFeeds(dataFiles, prevAvail, genHk, prevSessions) {
       status: r.status, count: r.count, reCount: r.reCount, released: r.released, taken: r.taken,
       alive: r.alive, events: r.events })),
   };
-  const esp = {
-    // 🧹 audit fix 2026-11-12：剷走 dead feeds（無任何 consumer）：
-    //   today.json  — ESP32 v2.1 起唔再用，網站亦唔用
-    //   index.json  — 舊 CYD manifest，現有 CYD 淨係用 browse + changes-eve
-    //   notif.json  — 網站用 notif-state.json（analyze），notif.json 30 批裁剪版無人用
+  const feeds = {
+    // 輸出（2026-12-06 ESP32 移除）：分析 feed 搬去 data/，頁面由 data/ 讀。
+    // 已剷（裝置專用，無頁面 consumer）：changes-eve.json、browse.json、
+    // status.json、status-history.json（buildEspStatusFeeds 亦已剷）。
     // 保留：avail.json（⚠️ 唔係 dead — worker 下一輪 mirror 讀佢做 prevAvail diff baseline）
-    //        changes / changes-eve（ESP32 notifier + 網站）/ browse（CYD + 網站）/ sessions(-state) / notif-state
-    'esp32/avail.json': JSON.stringify(availPayload),
-    'esp32/changes.json': JSON.stringify(changesPayload),
-    'esp32/changes-eve.json': JSON.stringify(evePayload),
-    'esp32/browse.json': JSON.stringify(browsePayload),
-    'esp32/sessions.json': JSON.stringify(sessionsFeed),
-    'esp32/sessions-state.json': JSON.stringify(sessions),
+    //        changes / sessions(-state) / notif-state
+    'data/avail.json': JSON.stringify(availPayload),
+    'data/changes.json': JSON.stringify(changesPayload),
+    'data/sessions.json': JSON.stringify(sessionsFeed),
+    'data/sessions-state.json': JSON.stringify(sessions),
   };
-  esp.__changes = changesPayload; // 內部用：Telegram 通知
-  return esp;
+  feeds.__changes = changesPayload; // 內部用：Telegram 通知
+  return feeds;
 }
 
 async function dispatchPages(env, hkMin) {
   // v3.3 throttle：*/2 mirror 每次都 dispatch 會令 Pages deployment 撞車（400 in-progress）
-  // 改為每 10 分鐘（0/10/20/30/40/50 分）先 dispatch — 網站數據最多延遲 10 分鐘，ESP32/Telegram 唔受影響
+  // 改為每 10 分鐘（0/10/20/30/40/50 分）先 dispatch — 網站數據最多延遲 10 分鐘，Telegram 唔受影響
   if (hkMin != null && hkMin % 10 !== 0) {
     console.log(`pages deploy skipped (min ${hkMin % 60}, 10-min cadence)`);
     return false;
@@ -425,18 +401,18 @@ async function dispatchPages(env, hkMin) {
 }
 
 
-// ================= ESP32 屏狀態上報 =================
-// CYD 每 3 分鐘 POST 當前畫面快照 → 存 repo esp32/status-state.json（有變先寫，避免 GitHub abuse）
-// mirror 每次跑 → 生成 esp32/status.json（最新快照）+ esp32/status-history.json（滾動 48 小時）
+// ================= 裝置狀態上報（自測硬件） =================
+// 自測硬件每 3 分鐘 POST 當前畫面快照 → 存 repo esp32/status-state.json（有變先寫，避免 GitHub abuse）
+// 2026-12-06 起 mirror 唔再生成 status.json / status-history.json（頁面已移除 CYD 區）
 const ESP_STATE_PATH = 'esp32/status-state.json';
-const NOTIF_STATE_PATH = 'esp32/notif-state.json';
+const NOTIF_STATE_PATH = 'data/notif-state.json';
 const NOTIF_HISTORY_MAX = 60;
-const HIST_DIR = 'esp32/hist';   // 📊 永久放場歷史檔（月度聚合，唔會 trim）   // 保留最近 60 個通知批次（每批可能 1-15 個放場）
+const HIST_DIR = 'data/hist';   // 📊 永久放場歷史檔（月度聚合，唔會 trim）   // 保留最近 60 個通知批次（每批可能 1-15 個放場）
 const ESP_HISTORY_MAX = 240;   // 滾動記錄條數上限（3min 一條 ≈ 12 小時；內容冇變唔會記）
 
 
 /**
- * 放場通知歷史 feed（專為 CYD 通知歷史頁設計）
+ * 放場通知歷史 feed（analyze 頁用）
  * notif-state.json = { g, b: [ { t: <HK "MM-DD HH:MM">, n: <count>, r: [ {s,d,v,l,sm,em,c} ] } ] }
  */
 // 🧹 audit fix 2026-11-12：buildNotifFeed 已剷（notif.json 無 consumer）
@@ -444,7 +420,7 @@ const ESP_HISTORY_MAX = 240;   // 滾動記錄條數上限（3min 一條 ≈ 12 
 /**
  * 由一次放場通知 batch 建立 state entry
  */
-// 📊 永久歷史聚合：把批次中的放場事件去重後累積入月度檔案 esp32/hist/YYYY-MM.json
+// 📊 永久歷史聚合：把批次中的放場事件去重後累積入月度檔案 data/hist/YYYY-MM.json
 // 事件 key = s|d|v|l|sm（同場同時段同一事件，只記 first_seen + 最後出現 batch + 出現批數）
 // hist 檔結構: { m: "YYYY-MM", up: "YYYY-MM-DD HH:MM", e: {key: {s,d,v,l,sm,em,fSeen,lSeen,n}}, n: 總事件數 }
 function histKey(r) {
@@ -460,7 +436,7 @@ async function histUpdate(env, notifState, genHk) {
     const path = `${HIST_DIR}/${month}.json`;
     let hist = null;
     try {
-      hist = await ghReadJson(env, path);
+      hist = await ghReadJsonFallback(env, path, `esp32/hist/${month}.json`);
     } catch (e) { hist = null; }
     if (!hist || !hist.e) hist = { m: month, up: nowKey, e: {}, n: 0 };
 
@@ -500,8 +476,8 @@ async function histUpdate(env, notifState, genHk) {
 // ================= ⏰ 搶場大戰（07:00-07:30 day-7 開賣追蹤）=================
 // 每朝 06:50 起，diff 基準改用 D6（day-7）digest：開賣前場數 vs 開賣後場數 = 被搶走幾多
 // 記錄每一 poll 嗰啲場由 X 場跌走（被訂）嘅時間序 = 預訂先後次序
-const GRAB_STATE_PATH = 'esp32/grab-state.json';
-const GRAB_DIR = 'esp32/hist-grab';
+const GRAB_STATE_PATH = 'data/grab-state.json';
+const GRAB_DIR = 'data/hist-grab';
 
 function d6Digest(records, datesWindow) {
   // 同 compactDigest 一樣但針對 D6（day-7）
@@ -526,7 +502,7 @@ function d6Digest(records, datesWindow) {
 }
 
 // 搶場 state: { d: "YYYY-MM-DD"（追緊嗰日）, base: {s: {v,r}}（開賣前快照）, log: [{t, n, r:[{s,v,l,sm,em,old,nw}]}] }
-// 每朝 06:50-06:59 建立 base；07:00-07:35 diff 記錄；07:36 完成 → 寫入月度 hist-grab + 當日檔 esp32/grab.json
+// 每朝 06:50-06:59 建立 base；07:00-07:35 diff 記錄；07:36 完成 → 寫入月度 hist-grab + 當日檔 data/grab.json
 async function grabRadar(env, dataFiles, genHk, hkMin, ref) {
   try {
     const hm = parseInt(genHk.slice(11, 13), 10) * 60 + parseInt(genHk.slice(14, 16), 10);
@@ -535,7 +511,7 @@ async function grabRadar(env, dataFiles, genHk, hkMin, ref) {
     if (!inWindow) return null;
     // 讀 state
     let st = null;
-    try { st = await ghReadJson(env, GRAB_STATE_PATH, ref); } catch (e) { st = null; }
+    try { st = await ghReadJsonFallback(env, GRAB_STATE_PATH, 'esp32/grab-state.json', ref); } catch (e) { st = null; }
     const today6 = hkDateStr(6);
     // 開賣前（06:50-06:59）：建立 base
     if (hm < 420) {
@@ -586,7 +562,7 @@ async function grabRadar(env, dataFiles, genHk, hkMin, ref) {
       const month = today.slice(0, 7);
       const gpath = `${GRAB_DIR}/${month}.json`;
       let gh_ = null;
-      try { gh_ = await ghReadJson(env, gpath, ref); } catch (e) { gh_ = null; }
+      try { gh_ = await ghReadJsonFallback(env, gpath, `esp32/hist-grab/${month}.json`, ref); } catch (e) { gh_ = null; }
       if (!gh_ || !gh_.e) gh_ = { m: month, up: genHk, d: {}, e: {}, n: 0 };
       for (const e of st.log) {
         for (const r of e.r) {
@@ -605,7 +581,7 @@ async function grabRadar(env, dataFiles, genHk, hkMin, ref) {
       gh_.up = genHk;
       outFiles[gpath] = JSON.stringify(gh_);
       // 當日檔（網站即睇）
-      outFiles['esp32/grab.json'] = JSON.stringify({ d: today6, up: genHk, total: totalGrabbed, log: st.log });
+      outFiles['data/grab.json'] = JSON.stringify({ d: today6, up: genHk, total: totalGrabbed, log: st.log });
       console.log('grab day ready:', today6, totalGrabbed);
       return { state: st, files: outFiles };
     }
@@ -643,6 +619,13 @@ async function ghWriteJson(env, path, obj, message) {
 async function ghReadJson(env, path, ref) {
   const r = await gh(env, 'GET', `/repos/${REPO}/contents/${path}?ref=${ref || BRANCH}`);
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\n/g, '')), c => c.charCodeAt(0))));
+}
+
+// 一次性遷移（2026-12-06 ESP32 移除）：分析 feed state 由 esp32/ 搬去 data/。
+// 先讀新路徑，未有（首輪）先回落舊 esp32/ 路徑；之後 data/ 已有，唔再回落。
+async function ghReadJsonFallback(env, path, legacyPath, ref) {
+  try { return await ghReadJson(env, path, ref); }
+  catch (e) { return await ghReadJson(env, legacyPath, ref); }
 }
 
 async function handleEspReport(env, request) {
@@ -692,17 +675,6 @@ async function handleEspReport(env, request) {
   }
 }
 
-// mirror 內叫：讀 state → 生成 status.json + status-history.json
-function buildEspStatusFeeds(stateJson) {
-  if (!stateJson || !stateJson.latest) return {};
-  const latest = stateJson.latest;
-  const status = { g: latest.hk, ...latest };
-  const history = (stateJson.history || []).slice(-ESP_HISTORY_MAX);
-  return {
-    'esp32/status.json': JSON.stringify(status),
-    'esp32/status-history.json': JSON.stringify({ g: latest.hk, n: history.length, h: history }),
-  };
-}
 
 async function mirror(env, hkMin) {
   console.log('mirror start');
@@ -711,7 +683,7 @@ async function mirror(env, hkMin) {
   // 檢查最新 commit 時間，如果 < 90s 內 → 上一個 run 仲跑緊 → skip
   // 📉 audit fix 2026-11-12（2.a repo 瘦身）：lock 由 120s 提升到 150s
   // → 實際 commit 頻率由每分鐘降到 ~2.5 分鐘一次，repo 歷史增長 -60%
-  // 數據延遲代價：網站/ESP32 通知最多舊 2.5 分鐘（原本 1 分鐘）— 換取 repo 壽命延長到 ~2029
+  // 數據延遲代價：網站/Telegram 通知最多舊 2.5 分鐘（原本 1 分鐘）— 換取 repo 壽命延長到 ~2029
   try {
     const ref = await gh(env, 'GET', `/repos/${REPO}/git/ref/heads/${BRANCH}`);
     const commit = await gh(env, 'GET', `/repos/${REPO}/git/commits/${ref.object.sha}`);
@@ -732,22 +704,18 @@ async function mirror(env, hkMin) {
   const oldTreeSha = headCommit.tree.sha;
 
   // v2.1 fix: prev = compact avail digest (~100KB) instead of 5×8.5MB raw data files.
-  // The old approach blew the isolate (40MB text + JSON.parse) → try/catch swallowed → prev={} → diff always 0 → ESP32 zero notifications.
+  // The old approach blew the isolate (40MB text + JSON.parse) → try/catch swallowed → prev={} → diff always 0 → 零放場通知。
   let prevAvail = null;
   try {
     // Use GitHub contents API (base64) — raw.githubusercontent CDN cache can serve 404/stale for freshly pushed files
-    const ar = await gh(env, 'GET', `/repos/${REPO}/contents/esp32/avail.json?ref=${headSha}`);
-    const b64 = ar.content.replace(/\n/g, '');
-    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-    prevAvail = JSON.parse(new TextDecoder().decode(bytes));
+    // 一次性遷移（2026-12-06）：state 由 esp32/avail.json 搬去 data/avail.json，未有先回落舊路徑
+    prevAvail = await ghReadJsonFallback(env, 'data/avail.json', 'esp32/avail.json', headSha);
   } catch (e) {
     console.log('prev avail fetch failed:', e.message);
   }
   let prevSessions = { s: [] };
   try {
-    const sr = await gh(env, 'GET', `/repos/${REPO}/contents/esp32/sessions-state.json?ref=${headSha}`);
-    const sb = sr.content.replace(/\n/g, '');
-    prevSessions = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(sb), c => c.charCodeAt(0))));
+    prevSessions = await ghReadJsonFallback(env, 'data/sessions-state.json', 'esp32/sessions-state.json', headSha);
   } catch (e) {
     console.log('prev sessions-state fetch failed:', e.message);
   }
@@ -793,31 +761,23 @@ async function mirror(env, hkMin) {
 
   console.log(`fetched ${total} records in ${(Date.now() - t0) / 1000}s`);
 
-  // 2. build ESP32 feeds inline
-  let espFiles = {};
+  // 2. build analytics feeds inline (data/)
+  let anFiles = {};
   try {
-    espFiles = buildEspFeeds(files, prevAvail, genHk, prevSessions);
-    console.log('esp feeds:', Object.entries(espFiles).map(([k, v]) => `${k.split('/')[1]}:${(v.length / 1024).toFixed(1)}KB`).join(' '));
+    anFiles = buildAnalyticsFeeds(files, prevAvail, genHk, prevSessions);
+    console.log('analytics feeds:', Object.entries(anFiles).map(([k, v]) => `${k.split('/')[1]}:${(v.length / 1024).toFixed(1)}KB`).join(' '));
   } catch (e) {
-    console.log('esp feed build failed (data still committed):', e.message);
+    console.log('analytics feed build failed (data still committed):', e.message);
   }
   // 2a-bis. ⏰ 搶場大戰（06:50-07:35 先啟動，其他時間 no-op）— 回傳 files 原子寫入同一個 commit
   try {
     const gr = await grabRadar(env, files, genHk, hkMin, headSha);
-    if (gr && gr.files) Object.assign(espFiles, gr.files);
+    if (gr && gr.files) Object.assign(anFiles, gr.files);
   } catch (e) { console.log('grabRadar err:', e.message); }
-  // 2b. ESP32 屏狀態 feeds（上報 state → status.json + status-history.json）
-  try {
-    const espState = await ghReadJson(env, ESP_STATE_PATH);
-    const stFiles = buildEspStatusFeeds(espState);
-    Object.assign(espFiles, stFiles);
-  } catch (e) {
-    console.log('esp status feeds skipped:', e.message);
-  }
   // 2c. 📜 放場通知歷史（notif-state.json + notif.json 同一個 commit 寫入 → 免 head 競態）
   let notifPrev = { b: [] };
   try {
-    notifPrev = await ghReadJson(env, NOTIF_STATE_PATH);
+    notifPrev = await ghReadJsonFallback(env, NOTIF_STATE_PATH, 'esp32/notif-state.json');
   } catch (e) {
     console.log('notif state read skipped:', e.message);
   }
@@ -827,9 +787,9 @@ async function mirror(env, hkMin) {
     fp: notifPrev.fp || '',
   };
   // 🎯 Telegram 放場通知（diff 基於 prev avail）→ 同時收集放場記錄批次
-  if (espFiles.__changes) {
-    const newBatch = await notifyReleases(env, espFiles.__changes, genHk, notifState);
-    delete espFiles.__changes;
+  if (anFiles.__changes) {
+    const newBatch = await notifyReleases(env, anFiles.__changes, genHk, notifState);
+    delete anFiles.__changes;
     if (newBatch) {
       const lastB = notifState.b[notifState.b.length - 1];
       if (!lastB || lastB.t !== newBatch.t) {
@@ -843,13 +803,13 @@ async function mirror(env, hkMin) {
       await histUpdate(env, notifState, genHk);
     }
   }
-  // 📜 通知 state（同一個 commit → CYD 一次過載入到最新）
+  // 📜 通知 state（同一個 commit → analyze 一次過載入到最新）
   // 🧹 audit fix：notif.json 已剷（無 consumer；網站 analyze 用 notif-state.json）
-  espFiles['esp32/notif-state.json'] = JSON.stringify(notifState);
+  anFiles['data/notif-state.json'] = JSON.stringify(notifState);
 
-  // 3. blobs (data + esp32 feeds in ONE commit) — 一次生成，兩個 branch 共用
+  // 3. blobs (data feeds in ONE commit) — 一次生成，兩個 branch 共用
   const entries = [];
-  for (const [path, content] of Object.entries({ ...files, ...espFiles })) {
+  for (const [path, content] of Object.entries({ ...files, ...anFiles })) {
     const blob = await gh(env, 'POST', `/repos/${REPO}/git/blobs`, { content, encoding: 'utf-8' });
     entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
   }
@@ -857,7 +817,7 @@ async function mirror(env, hkMin) {
   // 4+5. tree → commit → push（帶 retry：head 被其他人推走就 re-read 再試）
   // 雙寫（#140 D3）：同一批 blobs push 去兩個 branch。main 繼續寫（cutover 前唔停），
   // data（orphan）同步寫入 — 讀取端可先切 data，對比一致先停 main。
-  const msg = `🔄 SmartPLAY mirror ${new Date().toISOString()} [v2 inline-esp]`;
+  const msg = `🔄 SmartPLAY mirror ${new Date().toISOString()}`;
   const pushBranch = async (branch) => {
     const r = await gh(env, 'GET', `/repos/${REPO}/git/ref/heads/${branch}`);
     let curHead = r.object.sha;
@@ -948,7 +908,7 @@ export default {
     }
     if (url.pathname === '/esp/report' && request.method === 'POST') {
       // sync await — fetch handler waitUntil 喺呢個 account 被早斬（/run 同款問題），GitHub PUT 會死
-      // 🔒 audit fix 2026-11-12：加 device key auth（ESP32 帶 ?key=，防偽造報告寫入 repo）
+      // 🔒 audit fix 2026-11-12：加 device key auth（裝置帶 ?key=，防偽造報告寫入 repo）
       const key = url.searchParams.get('key') || request.headers.get('x-device-key') || '';
       if (!env.RUN_KEY || key !== env.RUN_KEY) return new Response('unauthorized', { status: 401 });
       const ok = await handleEspReport(env, request).catch(e => ({ err: e.message }));

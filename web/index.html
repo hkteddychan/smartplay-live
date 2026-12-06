@@ -138,7 +138,6 @@ footer a:hover { text-decoration: underline; }
   <div class="tabs" role="tablist" aria-label="SmartPLAY Live 功能分頁">
     <button class="tab active" data-tab="facility" role="tab" aria-selected="true" aria-controls="panel-facility">🏸 設施餘額</button>
     <button class="tab" data-tab="changes" role="tab" aria-selected="false" aria-controls="panel-changes">🔔 最新改變</button>
-    <button class="tab" data-tab="esp" role="tab" aria-selected="false" aria-controls="panel-esp">🤖 ESP View</button>
     <button class="tab" data-tab="activity" role="tab" aria-selected="false" aria-controls="panel-activity">🏊 活動搜尋</button>
       <button class="tab" data-tab="session" role="tab" aria-selected="false" aria-controls="panel-session">📜 放場記錄</button>
       <button class="tab" data-tab="analyze" role="tab" aria-selected="false" aria-controls="panel-analyze">📊 放場分析</button>
@@ -234,66 +233,6 @@ footer a:hover { text-decoration: underline; }
     <div class="hint">💡 對比今次 vs 上一次數據鏡像（約 2 分鐘前）。<b style="color:#f85149">📉 畀人訂咗</b> · <b style="color:#2ea043">📈 放咗場</b> · <b style="color:#58a6ff">🆕 新時段</b> · ❌ 成個時段消失。</div>
   </div>
 
-  <!-- ============ ESP32 TAB（裝置視角驗證） ============ -->
-  <div class="panel" id="panel-esp" role="tabpanel" aria-label="esp">
-    <div class="filters">
-      <div class="f-group">
-        <label>&nbsp;</label>
-        <button class="secondary" id="e-refresh">🔄 重新拉 ESP32 feed</button>
-      </div>
-      <div class="f-group">
-        <label>&nbsp;</label>
-        <span class="hint" style="margin:0">ESP32 v2.1 = 純放場通知器：淨係呢度顯示嘅 📈 先會 beep</span>
-      </div>
-    </div>
-    <div class="stats" id="e-stats"></div>
-    <div class="table-wrap">
-      <table id="e-table">
-        <thead><tr><th scope="col">運動</th><th scope="col">日期</th><th scope="col">場地</th><th scope="col">設施</th><th scope="col">時段</th><th scope="col">變化</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="hint">💡 呢個 tab = <b>changes-eve.json</b>（ESP32 每 90 秒 poll 嘅放場偵測 feed）。📈 放場/新增 → ESP32 <b>beep</b> 🔔；📉 被訂走/❌ 消失 → 靜默。ESP32 唔再顯示一般場次清單 — 想睇今晚有咩場用「設施餘額」tab。</div>
-
-    <hr style="border-color:var(--line);margin:18px 0">
-    <h3 style="margin:0 0 6px">📡 CYD 實機狀態（部屏而家顯示緊嘅嘢 + 歷史）</h3>
-    <div class="filters" style="margin-bottom:10px">
-      <div class="f-group">
-        <label for="ec-range">歷史時段</label>
-        <select id="ec-range">
-          <option value="10" selected>最近 10 條</option>
-          <option value="6">最近 6 小時</option>
-          <option value="12">最近 12 小時</option>
-          <option value="24">最近 24 小時</option>
-          <option value="0">全部</option>
-        </select>
-      </div>
-      <div class="f-group">
-        <label>&nbsp;</label>
-        <button class="secondary" id="ec-refresh">🔄 更新</button>
-      </div>
-    </div>
-    <div class="stats" id="ec-stats"></div>
-    <div style="display:grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start;">
-      <div>
-        <div id="ec-screen" style="background:#000;border:10px solid #222;border-radius:14px;max-width:320px;aspect-ratio:3/4;display:flex;flex-direction:column;font-family:monospace;box-shadow:0 4px 20px rgba(0,0,0,.6)">
-          <div style="display:flex;justify-content:space-between;padding:8px 10px;color:#00e5ff;font-size:12px;border-bottom:1px solid #333" id="ec-hdr"><span>—</span><span></span></div>
-          <div style="flex:1;padding:10px;overflow:hidden" id="ec-body"><div style="color:#555;text-align:center;margin-top:40%">未有報告</div></div>
-          <div style="display:flex;justify-content:space-between;padding:6px 10px;color:#666;font-size:10px;border-top:1px solid #333" id="ec-foot"><span></span><span></span></div>
-        </div>
-        <div class="hint">🖥️ 1:1 重演 CYD 屏畫面（240×320 landscape 顯示）</div>
-      </div>
-      <div>
-        <div class="table-wrap" style="max-height:52vh">
-          <table id="ec-table">
-            <thead><tr><th scope="col">報告時間</th><th scope="col">區份</th><th scope="col">日期</th><th scope="col">頁</th><th scope="col">畫面首行</th><th scope="col">場次</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div class="hint">📡 CYD 每 5 分鐘 POST 畫面快照；畫面冇變唔會重複記錄。超過 10 分鐘冇報告 = 離線 🔴。</div>
-      </div>
-    </div>
-  </div>
 
   <!-- ============ ACTIVITY TAB ============ -->
   <div class="panel" id="panel-activity" role="tabpanel" aria-label="activity">
@@ -486,7 +425,7 @@ footer a:hover { text-decoration: underline; }
           <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
             <div style="font-size:20px;margin-bottom:6px">🔔</div>
             <b style="font-size:14px">放場即時通知</b>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">ESP32 每 90 秒 poll 嘅偵測 feed，有場放出即刻提示</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">場地一有放出即刻提示</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
             <div style="font-size:20px;margin-bottom:6px">🏊</div>
@@ -575,7 +514,7 @@ async function loadAnalyze(force) {
   if (btn) btn.textContent = '⏳ 分析中…';
   // notif-state（最新 60 批）— 獨立 try，hist 失敗都唔影響
   try {
-    analyzeData = await fetchFeed('esp32/notif-state.json');
+    analyzeData = await fetchFeed('data/notif-state.json');
   } catch (e) { analyzeData = null; }
   // hist 永久檔（由本月倒返落去，直到 404）— 失敗唔會清走 notif-state
   try {
@@ -585,7 +524,7 @@ async function loadAnalyze(force) {
       const d0 = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const m = `${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}`;
       try {
-        const mjson = await fetchFeed(`esp32/hist/${m}.json`);
+        const mjson = await fetchFeed(`data/hist/${m}.json`);
         months.push(mjson);
       } catch (e) { break; }
     }
@@ -596,7 +535,7 @@ async function loadAnalyze(force) {
   } catch (e) { histMonths = []; }
   // ⏰ 搶場大戰數據（同 fetch 任何 range）
   try {
-    grabData = await fetchFeed('esp32/grab.json');
+    grabData = await fetchFeed('data/grab.json');
   } catch (e) { grabData = null; }
   renderAnalyze();
   renderGrab();
@@ -1368,7 +1307,7 @@ function fmtMin(m) { return String(Math.floor(m/60)).padStart(2,'0') + ':' + Str
 
 async function loadChanges() {
   try {
-    changesData = await fetchFeed('esp32/changes.json');
+    changesData = await fetchFeed('data/changes.json');
   } catch (e) {
     changesData = { g: null, prev: {}, sports: {} };
   }
@@ -1447,162 +1386,7 @@ function exportChanges() {
   download(`smartplay-changes-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
 }
 
-// ---------- ESP32 視角（放場通知器 — 純 changes-eve.json 對照） ----------
-// ESP32 v2.1 唔再看 today.json 場次清單 — 純粹 beep-on-release。
-// 呢個 tab 顯示 changes-eve.json 內容 = ESP32 會 beep 嘅嘢。
-let espEve = null;
 
-let espBrowse = null;
-async function loadEspFeeds() {
-  $('#e-refresh').textContent = '⏳ 拉緊...';
-  const [eve, browse] = await Promise.all([
-    fetchFeed('esp32/changes-eve.json').catch(() => null),
-    fetchFeed('esp32/browse.json').catch(() => null),
-  ]);
-  espEve = eve; espBrowse = browse;
-  $('#e-refresh').textContent = '🔄 重新拉 ESP32 feed';
-  renderEsp();
-}
-
-function renderEsp() {
-  const tbody = $('#e-table tbody');
-  tbody.innerHTML = '';
-  let nRelease = 0, nLost = 0;
-  const dateWd = iso => iso ? iso.slice(5) + ' ' + weekdayCN(iso) : '?';
-
-  if (espEve && espEve.sports) {
-    for (const [sp, changes] of Object.entries(espEve.sports)) {
-      const s = SPORTS[sp] || { icon: '•', name: sp };
-      for (const c of (changes || [])) {
-        const [date, venue, loc, sm, em, kind, oldC, newC] = c;
-        const isRelease = (kind === 'chg' && newC > oldC) || kind === 'new';
-        if (isRelease) nRelease++; else nLost++;
-        let chHtml;
-        if (isRelease)            chHtml = `📈 ${oldC}→${newC} 場 🔔 beep`;
-        else if (kind === 'gone') chHtml = `❌ 消失（原本 ${oldC}）`;
-        else                      chHtml = `📉 ${oldC}→${newC} 場`;
-        const cls = isRelease ? 'c3' : 'c0';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
-          <td>${dateWd(date)}</td>
-          <td>${venue}</td>
-          <td>${loc || '—'}</td>
-          <td>${fmtMin(sm)}-${fmtMin(em)}</td>
-          <td class="courts ${cls}">${chHtml}</td>`;
-        tbody.appendChild(tr);
-      }
-    }
-  }
-  if (tbody.children.length === 0) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="6" style="text-align:center;color:var(--muted);padding:24px">
-      而家冇任何放場／變化 — ESP32 會保持靜默 ✅<br>
-      <small>有人取消／放返場出嚟嗰刻，呢度會即刻出現一行 📈，同時 ESP32 beep</small></td>`;
-    tbody.appendChild(tr);
-  }
-
-  const cGen = espEve ? espEve.g : '❌ 載入失敗';
-  const prevTs = espEve && espEve.prev ? Object.values(espEve.prev)[0] : null;
-  $('#e-stats').innerHTML = `
-    <div class="stat"><b style="color:#2ea043">${nRelease}</b><span>📈 會 beep 🔔</span></div>
-    <div class="stat"><b style="color:#f85149">${nLost}</b><span>📉 唔會 beep</span></div>
-    <div class="stat"><b style="font-size:13px">${prevTs || '—'}</b><span>對比上一鏡像 (HKT)</span></div>
-    <div class="stat"><b style="font-size:13px">${cGen}</b><span>changes-eve 生成 (HKT)</span></div>`;
-}
-
-$('#e-refresh').addEventListener('click', loadEspFeeds);
-
-// ---------- CYD 實機狀態（ESP32 屏上報 → status.json / status-history.json） ----------
-let cydStatus = null, cydHistory = null;
-
-async function loadCyds(force) {
-  if (!force && cydStatus !== null) { renderCyds(); return; }
-  try {
-    const pulls = [
-      fetchFeed('esp32/status.json').catch(() => null),
-      fetchFeed('esp32/status-history.json').catch(() => null),
-    ];
-    if (!espBrowse) pulls.push(fetchFeed('esp32/browse.json').catch(() => null));
-    const [sR, hR, bR] = await Promise.all(pulls);
-    cydStatus = sR; cydHistory = hR;
-    if (bR) espBrowse = bR;
-  } catch (e) {}
-  renderCyds();
-}
-
-function renderCyds() {
-  const hasData = !!(cydStatus && cydStatus.ts);
-  const staleMin = hasData ? (Date.now() - new Date(cydStatus.ts).getTime()) / 60000 : Infinity;
-  const online = staleMin < 15;   // v1.3 每 5 分鐘報告一次，15 分鐘門檻容錯
-  $('#ec-stats').innerHTML = `
-    <div class="stat"><b style="color:${hasData ? (online ? '#2ea043' : '#f85149') : 'var(--muted)'}">${hasData ? (online ? '🟢 在線' : '🔴 離線 ' + Math.round(staleMin) + ' 分') : '— 未有報告'}</b><span>連線狀態</span></div>
-    <div class="stat"><b>${cydStatus ? (cydStatus.district || '—') : '—'}</b><span>目前區份</span></div>
-    <div class="stat"><b>${cydStatus ? (cydStatus.rows || 0) : 0}</b><span>符合場次</span></div>
-    <div class="stat"><b>${cydHistory ? cydHistory.n : 0}</b><span>歷史記錄</span></div>
-    ${cydStatus && cydStatus.rssi ? `<div class="stat"><b>${cydStatus.rssi} dBm</b><span>WiFi 訊號</span></div>` : ''}
-    ${cydStatus && cydStatus.fw ? `<div class="stat"><b style="font-size:13px;color:${online ? '#2ea043' : 'var(--muted)'}">${cydStatus.fw}</b><span>韌體版本</span></div>` : ''}
-    ${cydStatus && cydStatus.up ? `<div class="stat"><b>${Math.floor(cydStatus.up/60)} 分</b><span>板子運行</span></div>` : ''}
-    ${cydStatus && cydStatus.heap ? `<div class="stat"><b>${Math.round(cydStatus.heap/1024)} KB</b><span>可用記憶體</span></div>` : ''}
-    ${cydStatus && cydStatus.g ? `<div class="stat"><b style="font-size:13px">${cydStatus.g.slice(11,16)}</b><span>上次報告</span></div>` : ''}`;
-
-  // 屏重演 — 用 CYD 上報嘅 filter 套返落 browse.json（同 CYD drawPage 同一數據源）
-  const body = $('#ec-body'), hdr = $('#ec-hdr'), foot = $('#ec-foot');
-  if (!hasData) {
-    body.innerHTML = '<div style="color:#555;text-align:center;margin-top:40%">未有報告<br><small style="color:#444">等 ESP32 v1.3 首次上線報告</small></div>';
-    hdr.innerHTML = '<span>—</span><span></span>';
-    foot.innerHTML = '<span></span><span></span>';
-  } else {
-    const dateLabel = cydStatus.date === 'ALL' ? '全部日子' : (cydStatus.date || '');
-    hdr.innerHTML = `<span>${cydStatus.district || '—'}</span><span>${dateLabel}</span>`;
-    foot.innerHTML = `<span>頁 ${(cydStatus.page || 0) + 1}/${cydStatus.pages || 1}</span><span>${(cydStatus.g || '').slice(11)}</span>`;
-    let rows = [];
-    if (espBrowse && espBrowse.r) {
-      rows = espBrowse.r.filter(r => {
-        const vd = (espBrowse.v[r[0]] || '').split('|')[1];
-        if (cydStatus.district && vd !== cydStatus.district) return false;
-        if (cydStatus.date !== 'ALL' && dateLabel && espBrowse.d[r[2]] !== dateLabel) return false;
-        return true;
-      });
-    }
-    if (rows.length === 0) {
-      body.innerHTML = '<div style="color:#555;text-align:center;margin-top:40%">呢個時段冇場</div>';
-    } else {
-      const totalPages = Math.max(1, Math.ceil(rows.length / 4));
-      const page = (cydStatus.page || 0) % totalPages;
-      const iconOf = si => (espBrowse.k || [])[si] || '•';
-      body.innerHTML = rows.slice(page * 4, page * 4 + 4).map(r => {
-        const [vi, si, di, sm, em, courts] = r;
-        const venue = (espBrowse.v[vi] || '').split('|')[0];
-        return `<div style="margin-bottom:12px">
-          <div style="color:#b5e853;font-size:11px">${iconOf(si)} ${espBrowse.d[di] || ''}</div>
-          <div style="color:#fff;font-size:13px;font-weight:600">${venue}</div>
-          <div style="color:#ffd75e;font-size:12px">${fmtMin(sm)} · ${courts} 場</div>
-        </div>`;
-      }).join('');
-    }
-  }
-
-  // 歷史表
-  const rangeH = parseInt($('#ec-range').value);
-  const now = Date.now();
-  let h = (cydHistory && cydHistory.h) || [];
-  if (rangeH === 10) h = h.slice(-10);   // 最近 10 條上報
-  else if (rangeH > 0) h = h.filter(x => now - new Date(x.ts).getTime() <= rangeH * 3600 * 1000);
-  const tb = $('#ec-table tbody');
-  tb.innerHTML = h.length === 0
-    ? '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">冇記錄</td></tr>'
-    : h.slice().reverse().map(x => `<tr>
-        <td>${x.hk || x.ts}</td>
-        <td>${x.district || ''}</td>
-        <td>${x.date === 'ALL' ? '全部日子' : (x.date || '')}</td>
-        <td>${(x.page || 0) + 1}/${x.pages || 1}</td>
-        <td>${x.line || ''}</td>
-        <td class="courts">${x.rows || 0}</td>
-      </tr>`).join('');
-}
-
-$('#ec-range').addEventListener('change', () => renderCyds());
-$('#ec-refresh').addEventListener('click', () => loadCyds(true));
 
 // ---------- ACTIVITY ----------
 let activityData = [];
@@ -1711,7 +1495,7 @@ async function loadSessions() {
     Object.keys(SPORTS).forEach(k => sel.add(new Option(SPORTS[k].icon + ' ' + SPORTS[k].name, k)));
   }
   try {
-    sessionsData = await fetchFeed('esp32/sessions.json');
+    sessionsData = await fetchFeed('data/sessions.json');
     renderSessions();
   } catch (e) {
     console.warn('⚠️ sessions.json 載入失敗: ' + e.message);
@@ -1841,8 +1625,6 @@ document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => {
   document.getElementById('panel-' + b.dataset.tab).classList.add('active');
   if (b.dataset.tab === 'activity' && activityData.length === 0) loadActivity();
   if (b.dataset.tab === 'changes' && changesData === null) loadChanges();
-  if (b.dataset.tab === 'esp' && espEve === null) loadEspFeeds();
-  if (b.dataset.tab === 'esp') loadCyds();
   if (b.dataset.tab === 'session' && sessionsData === null) loadSessions();
   if (b.dataset.tab === 'analyze') loadAnalyze();
 });
@@ -1876,7 +1658,6 @@ async function pollMeta() {
         await loadAll();                       // 當前 sport + meta（lazy — 冇拉嘅 sport 唔重拉）
         if (changesData) await loadChanges();  // 已開過嘅 tab 先補拉
         if (sessionsData) await loadSessions();
-        if (espEve) await loadEspFeeds();
         myMetaUtc = meta.generated_utc;
         $('#ub-time').textContent = t.toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', hour12: false });
         $('#update-banner').classList.add('show');
