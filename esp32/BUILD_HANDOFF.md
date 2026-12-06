@@ -1,4 +1,4 @@
-# 🏸 SmartPLAY Live × ESP32 — Build Handoff（v2.1 放場通知器）
+# 🏸 Play Finder × ESP32 — Build Handoff（v2.1 放場通知器）
 
 > 📅 2026-11-04 產生（v2.1 — 純放場通知器版）
 > 目標：ESP32 只做一件事 — **晚上場次有人放（📈餘額增加/🆕新時段）就 buzzer beep**
@@ -9,7 +9,7 @@
 
 **ESP32 v2.1 = 純放場通知器。唔顯示場次清單。**
 
-- 想睇今晚有咩場 → 用網站 https://hkteddychan.github.io/smartplay-live/
+- 想睇今晚有咩場 → 用網站 https://hkteddychan.github.io/play-finder/
 - ESP32 只回答一條問題：「有冇場啱啱放咗出嚟？」
 - 有 → beep + Serial 印明細；冇 → 完全靜默
 
@@ -65,16 +65,16 @@ ArduinoJson by Benoit Blanchon（v7+）
 
 ```cpp
 /*
- * SmartPLAY Live — ESP32 放場通知器 v2.1
+ * Play Finder — ESP32 放場通知器 v2.1
  * ================================================
  * 純粹一個功能：每 3 分鐘 poll changes-eve.json，
  * 偵測到「晚上場次放咗出嚟」（📈餘額增加 / 🆕新時段）就 buzzer beep。
  *
  * 唔顯示場次清單 — 呢個裝置只做一件事：有場放就話你知。
- * 想睇今晚有咩場：用網站 https://hkteddychan.github.io/smartplay-live/
+ * 想睇今晚有咩場：用網站 https://hkteddychan.github.io/play-finder/
  *
  * Feed（backend 已過濾：淨係晚上 ≥18:00 + 淨係可預訂日，排除未開賣 day-7）：
- *   https://hkteddychan.github.io/smartplay-live/esp32/changes-eve.json
+ *   https://hkteddychan.github.io/play-finder/esp32/changes-eve.json
  *   格式: {"g":"生成時間","sports":{sport:[["日期","場地","設施",起分,完分,"chg|new|gone",舊,新],...]}}
  *
  * 需要 Library: ArduinoJson (>=7) — Arduino IDE Library Manager 搜 "ArduinoJson"
@@ -94,7 +94,7 @@ ArduinoJson by Benoit Blanchon（v7+）
 const char* WIFI_SSID = "YOUR_WIFI_SSID";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 
-const char* FEED_CHANGES_EVE = "https://hkteddychan.github.io/smartplay-live/esp32/changes-eve.json";
+const char* FEED_CHANGES_EVE = "https://hkteddychan.github.io/play-finder/esp32/changes-eve.json";
 const unsigned long EVE_POLL_MS = 3UL * 60UL * 1000UL;   // 3 分鐘 poll 一次
 
 const int LED_PIN    = 2;    // 內置 LED：poll 成功閃 1 下，失敗長閃 5 下
@@ -227,7 +227,7 @@ void setup() {
   delay(300);
   pinMode(LED_PIN, OUTPUT);
   pinMode(BUZZER_PIN, OUTPUT);
-  Serial.println("\n[SmartPLAY Live ESP32] boot v2.1 — 放場通知器（release-only）");
+  Serial.println("\n[Play Finder ESP32] boot v2.1 — 放場通知器（release-only）");
   Serial.println("feed: changes-eve.json | poll: 3min | beep on: 📈放場/🆕新時段");
   connectWiFi();
   lastPoll = 0;   // 立即 poll 第一次（baseline）
@@ -280,9 +280,9 @@ void loop() {
 
 ## 9. 檔案
 
-- Sketch: https://raw.githubusercontent.com/hkteddychan/smartplay-live/main/esp32/smartplay_live_esp32.ino
-- Feed: https://hkteddychan.github.io/smartplay-live/esp32/changes-eve.json
-- 對照 tab: https://hkteddychan.github.io/smartplay-live/ （🤖 ESP32 視角）
+- Sketch: https://raw.githubusercontent.com/hkteddychan/play-finder/main/esp32/smartplay_live_esp32.ino
+- Feed: https://hkteddychan.github.io/play-finder/esp32/changes-eve.json
+- 對照 tab: https://hkteddychan.github.io/play-finder/ （🤖 ESP32 視角）
 
 
 ---
@@ -336,9 +336,9 @@ void loop() {
 
 ## 檔案
 
-- CYD sketch: https://raw.githubusercontent.com/hkteddychan/smartplay-live/main/esp32/smartplay_live_cyd.ino
-- Browse feed: https://hkteddychan.github.io/smartplay-live/esp32/browse.json
-- 網站模擬器: https://hkteddychan.github.io/smartplay-live/ → 🤖 ESP32 視角 tab 下半部
+- CYD sketch: https://raw.githubusercontent.com/hkteddychan/play-finder/main/esp32/smartplay_live_cyd.ino
+- Browse feed: https://hkteddychan.github.io/play-finder/esp32/browse.json
+- 網站模擬器: https://hkteddychan.github.io/play-finder/ → 🤖 ESP32 視角 tab 下半部
 
 
 ## v3.1 (2026-11-04)

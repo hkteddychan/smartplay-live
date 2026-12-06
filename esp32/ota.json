@@ -1,8 +1,8 @@
 {
   "version": "1.4",
-  "bin": "https://github.com/hkteddychan/smartplay-live/releases/latest/download/cyd-firmware-latest.bin",
+  "bin": "https://github.com/hkteddychan/play-finder/releases/latest/download/cyd-firmware-latest.bin",
   "md5": "",
   "size": 0,
   "note": "v1.4 OTA via release asset (Pages bin removed for security)",
-  "url": "https://github.com/hkteddychan/smartplay-live/releases/latest/download/cyd-firmware-latest.bin"
+  "url": "https://github.com/hkteddychan/play-finder/releases/latest/download/cyd-firmware-latest.bin"
 }

@@ -1,4 +1,4 @@
-"""Settings and constants for the SmartPLAY poller.
+"""Settings and constants for the Play Finder poller.
 
 All times are Hong Kong time (UTC+08:00).
 """

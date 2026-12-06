@@ -1,4 +1,4 @@
--- SmartPLAY poller schema (spec §5.2). All timestamps ISO8601 +08:00.
+-- Play Finder poller schema (spec §5.2). All timestamps ISO8601 +08:00.
 PRAGMA journal_mode=WAL;
 PRAGMA synchronous=NORMAL;
 

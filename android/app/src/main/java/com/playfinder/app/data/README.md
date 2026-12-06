@@ -2,7 +2,7 @@
 
 ## Overview
 
-The data layer of PlayFinder. It owns everything between the LCSD open-data
+The data layer of Play Finder. It owns everything between the LCSD open-data
 feed and the UI: two Retrofit endpoints, Moshi DTOs, a Room cache, a release
 event log, and two repository classes that the ViewModels and the background
 poller talk to.

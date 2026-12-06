@@ -1,1 +1,1 @@
-"""SmartPLAY Live poller package."""
+"""Play Finder poller package."""

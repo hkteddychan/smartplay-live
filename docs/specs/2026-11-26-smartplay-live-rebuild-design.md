@@ -1,4 +1,4 @@
-# SmartPLAY Live v5 — 重建設計文件（Design Spec）
+# Play Finder v5 — 重建設計文件（Design Spec）
 
 - 日期：2026-11-26
 - 狀態：**待批准（未開始實作）**
@@ -58,7 +58,7 @@
 | C6 | Telegram：bot `@Teddymoltbot`，chat `5200360037`，thread `68130` | 直發 Bot API，不經 n8n |
 | C7 | CYD：ESP32、240×320、ArduinoJson、TFT_eSPI；OTA 每 6 小時 check `esp32/firmware.json` | firmware 必須向後兼容舊 feed 路徑一個版本 |
 | C8 | 網站係單檔 `index.html`（87KB SPA），直接 fetch `data/*.json` | 需改為讀 API，但 UI 邏輯盡量不動 |
-| C9 | n8n 為共用實例（100 workflows），DataTable 有 43k 行 | 停用 SmartPLAY 相關 workflow 前必須備份 |
+| C9 | n8n 為共用實例（100 workflows），DataTable 有 43k 行 | 停用 Play Finder 相關 workflow 前必須備份 |
 
 ---
 

@@ -1,4 +1,4 @@
-# SmartPLAY Live v5 — Plan 1：Ingest & Notify（P0–P3）Implementation Plan
+# Play Finder v5 — Plan 1：Ingest & Notify（P0–P3）Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -653,7 +653,7 @@ def test_activity_runs_every_300s(fake_runner):
 
 ```ini
 [Unit]
-Description=SmartPLAY Live poller
+Description=Play Finder poller
 After=network-online.target
 OnFailure=smartplay-alert@%n.service
 

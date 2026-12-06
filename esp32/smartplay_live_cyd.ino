@@ -1,5 +1,5 @@
 /*
- * SmartPLAY Live — ESP32 觸屏瀏覽器 v3.3
+ * Play Finder — ESP32 觸屏瀏覽器 v3.3
  * ================================================================
  * 硬件：ESP32-2432S028R "Cheap Yellow Display" (CYD)
  *       2.8" ILI9341 TFT 240x320 + 電阻觸控 (XPT2046) + ESP32-WROOM
@@ -12,8 +12,8 @@
  * 兩個模式同時運行。設定存 Preferences（斷電唔會冇）。
  *
  * Feed（GitHub Pages，無 WAF）：
- *   https://hkteddychan.github.io/smartplay-live/esp32/browse.json       ~5KB
- *   https://hkteddychan.github.io/smartplay-live/esp32/changes-eve.json  ~1KB
+ *   https://hkteddychan.github.io/play-finder/esp32/browse.json       ~5KB
+ *   https://hkteddychan.github.io/play-finder/esp32/changes-eve.json  ~1KB
  *
  * Library（Arduino IDE Library Manager 全部搵到）：
  *   - ArduinoJson (>=7)          by Benoit Blanchon
@@ -57,8 +57,8 @@
 const char* FIRMWARE_VERSION = "3.4.0";
 // 數據分家（#140 D3）：feed 已搬去 orphan `data` branch。過渡期雙讀 —
 // 先試 data branch raw，404 再回落舊 github.io（Pages 由 main deploy）。cutover 後可只留 DATA_BASE。
-const char* DATA_BASE = "https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/";
-const char* LEGACY_BASE = "https://hkteddychan.github.io/smartplay-live/";
+const char* DATA_BASE = "https://raw.githubusercontent.com/hkteddychan/play-finder/data/";
+const char* LEGACY_BASE = "https://hkteddychan.github.io/play-finder/";
 const char* URL_FIRMWARE = "esp32/firmware.json";
 const char* URL_BROWSE = "esp32/browse.json";
 const char* URL_CHANGES_EVE = "esp32/changes-eve.json";
@@ -436,7 +436,7 @@ void setup() {
   ts.setRotation(1);
 
   tft.setTextColor(TFT_CYAN, TFT_BLACK); tft.setTextDatum(TL_DATUM);
-  tft.drawString("SmartPLAY Live", 10, 10, 2);
+  tft.drawString("Play Finder", 10, 10, 2);
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.drawString("ESP32 瀏覽器 v3.3 booting...", 10, 30, 2);
 

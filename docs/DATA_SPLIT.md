@@ -1,4 +1,4 @@
-# SmartPLAY 數據分家（#140 D3／#307）— 過渡期雙寫
+# Play Finder 數據分家（#140 D3／#307）— 過渡期雙寫
 
 > 目標：令 `main` 唔再每分鐘因數據 commit 而肥大。數據 feed（`data/*.json`、`esp32/*.json`）搬去
 > orphan branch `data`；代碼 PR 照常喺 `main`。
@@ -14,8 +14,8 @@
 
 | consumer | 舊 URL | 新 URL（過渡期先試） |
 |---|---|---|
-| Web（web/index.html） | `data/...`、`esp32/...`（相對，Pages 由 main deploy） | `https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/...` |
-| ESP32 firmware | `https://hkteddychan.github.io/smartplay-live/esp32/...` | `https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/esp32/...` |
+| Web（web/index.html） | `data/...`、`esp32/...`（相對，Pages 由 main deploy） | `https://raw.githubusercontent.com/hkteddychan/play-finder/data/...` |
+| ESP32 firmware | `https://hkteddychan.github.io/play-finder/esp32/...` | `https://raw.githubusercontent.com/hkteddychan/play-finder/data/esp32/...` |
 
 - 兩邊都先試新（data branch），404／CORS 失敗回落舊（main/github.io）。
 - firmware.json、OTA bin 唔搬（喺 Releases／gh-pages），仍由 github.io 讀。

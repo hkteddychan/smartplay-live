@@ -1,7 +1,7 @@
-# SmartPLAY Live — ESP32 Feed
+# Play Finder — ESP32 Feed
 
 康文署場地即時餘額嘅 **ESP32-friendly compact feed**，由
-[SmartPLAY Live](https://hkteddychan.github.io/smartplay-live/) 嘅 data mirror 衍生。
+[Play Finder](https://hkteddychan.github.io/play-finder/) 嘅 data mirror 衍生。
 
 ## 點樣用（ESP32 裝置）
 
@@ -16,8 +16,8 @@
 | `esp32/changes-eve.json` | **ESP32 放場通知用** — 淨係晚上（≥18:00）+ 淨係可預訂日（排除 day-7） | <1 KB |
 
 ```
-https://hkteddychan.github.io/smartplay-live/esp32/today.json
-https://hkteddychan.github.io/smartplay-live/esp32/badminton-7d.json
+https://hkteddychan.github.io/play-finder/esp32/today.json
+https://hkteddychan.github.io/play-finder/esp32/badminton-7d.json
 ```
 
 ## JSON 格式（positional arrays，慳 RAM）

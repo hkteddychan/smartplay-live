@@ -1,4 +1,4 @@
-"""WAF-aware request gate for the SmartPLAY poller.
+"""WAF-aware request gate for the Play Finder poller.
 
 Single point that serialises every outbound fetch (one request in flight)
 and paces calls with a stagger plus jitter. On Alibaba anti-bot responses

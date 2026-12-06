@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SmartPLAY Live Data mirror — fetch all 6 open-data datasets, compact + save.
+"""Play Finder Data mirror — fetch all 6 open-data datasets, compact + save.
 Run by GitHub Actions every 15 min; commits only changed files."""
 import json, urllib.request, os, time
 from datetime import datetime, timezone

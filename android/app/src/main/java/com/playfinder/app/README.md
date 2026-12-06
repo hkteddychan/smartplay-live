@@ -1,8 +1,8 @@
-# PlayFinder App Blueprint
+# Play Finder App Blueprint
 
 ## System Overview
 
-PlayFinder is an Android app (Kotlin + Jetpack Compose, Material 3) that shows
+Play Finder is an Android app (Kotlin + Jetpack Compose, Material 3) that shows
 Hong Kong LCSD court availability and programme activities, and notifies the
 user when a session they watch gains available courts. It is anonymous: no
 account, no server-side profile, and the watchlist never leaves the device.

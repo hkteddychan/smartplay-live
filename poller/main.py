@@ -662,7 +662,7 @@ def _plan_text(args: argparse.Namespace) -> str:
     )
     return "\n".join(
         [
-            "SmartPLAY poller — dry run (no network, no DB writes)",
+            "Play Finder poller — dry run (no network, no DB writes)",
             f"facility : {facility}",
             f"activity : {activity_line}",
             "summary  : one sale7 summary in 08:10-08:20 HKT, or 15 min "
@@ -678,7 +678,7 @@ def _plan_text(args: argparse.Namespace) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="poller.main", description="SmartPLAY live poller"
+        prog="poller.main", description="Play Finder poller"
     )
     parser.add_argument(
         "--once", action="store_true",

@@ -1,4 +1,4 @@
-# SmartPLAY Live — 開發 & 版本管理守則
+# Play Finder — 開發 & 版本管理守則
 
 ## ⚠️ 背景
 `main` 每 2 分鐘被 mirror worker 自動 commit 數據（🔄 開頭）— git 歷史以數據為主。

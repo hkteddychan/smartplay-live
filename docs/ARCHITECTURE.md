@@ -1,4 +1,4 @@
-# SmartPLAY Live — Monorepo ARCHITECTURE
+# Play Finder — Monorepo ARCHITECTURE
 
 > Parent: [hkteddychan/IamTeddy#140](https://github.com/hkteddychan/IamTeddy/issues/140)（Spec: `#140@v1`）
 > 本單：[hkteddychan/IamTeddy#305](https://github.com/hkteddychan/IamTeddy/issues/305)（D1 Design）
@@ -7,27 +7,27 @@
 
 ## 1. 目標
 
-將 3 個 SmartPLAY Live 相關 repo 合併成 **1 個 monorepo `hkteddychan/smartplay-live`**，入面包齊：
+將 3 個 Play Finder 相關 repo 合併成 **1 個 monorepo `hkteddychan/play-finder`**，入面包齊：
 
-- **SmartPLAY Live Web**（GitHub Pages 網站）
-- **Play Feeder / PlayFinder**（SmartPLAY LIVE Android App，Kotlin + Compose）
+- **Play Finder Web**（GitHub Pages 網站）
+- **Play Finder**（Android App，Kotlin + Compose）
 - 數據管道（Cloudflare Worker mirror + poller）＋ ESP32 firmware
 
 設計決定（#140 已拍板，本文件只係落盤）：
 
-1. **保留 `smartplay-live` 做 monorepo**（public、有 Pages、有 Actions、有 release 歷史）。**唔開新 repo，唔刪任何 repo**。
+1. **保留 `play-finder` 做 monorepo**（public、有 Pages、有 Actions、有 release 歷史）。**唔開新 repo，唔刪任何 repo**。
 2. **唔硬改對外 URL**：保留 repo 名，Pages 改 deploy 路徑而唔改 URL；ESP32 OTA URL 過渡期雙寫 ≥ 7 日，唔即刻斷。
 3. **數據同代碼分家**：`data/*.json`、`esp32/*.json` 搬去 orphan branch `data`；main 唔再每分鐘 commit。
 4. **Vault 搬完 worker 後 archive（read-only），唔刪**；`audit/` 留喺 private repo，唔搬入 public。
-5. **唔 merge 唔屬於 SmartPLAY 嘅嘢**：`feature/browse-page` 嘅 `driver/`（pgdrive）唔 merge。
+5. **唔 merge 唔屬於 Play Finder 嘅嘢**：`feature/browse-page` 嘅 `driver/`（pgdrive）唔 merge。
 
 ## 2. 目標目錄結構（D2 完成後）
 
 ```text
-smartplay-live/                 # monorepo root（public）
+play-finder/                 # monorepo root（public）
 ├── web/                        # Pages 網站：index.html、privacy/、ads.txt、assets
 │                               # Pages 由 web/ deploy；URL 唔變
-├── android/                    # PlayFinder Gradle project（由 playfinder branch 搬入）
+├── android/                    # Play Finder Gradle project（由 playfinder branch 搬入）
 │   ├── app/                    # Kotlin + Compose（namespace com.playfinder.app）
 │   ├── gradle/                 # wrapper
 │   └── settings.gradle.kts     # rootProject.name = "PlayFinder"
@@ -54,7 +54,7 @@ flowchart TB
     subgraph CF["Cloudflare"]
         W["worker/ — smartplay-live-mirror<br/>worker.js + wrangler.toml<br/>cron */1 min（免費 plan 5 triggers 已滿）"]
     end
-    subgraph GH["GitHub — hkteddychan/smartplay-live"]
+    subgraph GH["GitHub — hkteddychan/play-finder"]
         MAIN["main branch<br/>web/ · android/ · worker/ · poller/ · esp32/ · ops/ · docs/"]
         DATA["data branch（orphan，D3 起）<br/>data/*.json · esp32/*.json"]
         REL["Release esp32-fw<br/>notifier.bin / cyd.bin"]
@@ -88,10 +88,10 @@ flowchart TB
 ### 4.1 `web/` — GitHub Pages 網站
 
 - 來源：現況 root 嘅 `index.html`（94 KB）、`privacy/`、`ads.txt`；D2 搬入 `web/`，Pages 改由 `web/` deploy，URL 唔變。
-- 數據來源：現況讀 repo 內 `data/*.json`；D3 後改讀 `data` branch（`raw.githubusercontent.com/hkteddychan/smartplay-live/data/...`），過渡期雙寫 ≥ 7 日。
+- 數據來源：現況讀 repo 內 `data/*.json`；D3 後改讀 `data` branch（`raw.githubusercontent.com/hkteddychan/play-finder/data/...`），過渡期雙寫 ≥ 7 日。
 - Deploy：`.github/workflows/update-data.yml`（Deploy Pages；main 有 push 即觸發，concurrency `pages` 收斂排隊，deploy 失敗最多 retry 4 次）。
 
-### 4.2 `android/` — PlayFinder（Play Feeder）Android App
+### 4.2 `android/` — Play Finder Android App
 
 - 來源：`playfinder` branch 嘅 Gradle project，D2 rebase 入 `android/`；`package`／`namespace` **`com.playfinder.app` 唔改**；`rootProject.name = "PlayFinder"`。
 - 技術：Kotlin + Compose、Hilt、Room（`PlayFinderDatabase`）、WorkManager（`SlotPollWorker` 輪詢釋放位）、`compileSdk 35`。
@@ -118,13 +118,13 @@ flowchart TB
 
 - 兩塊板：`smartplay_live_esp32.ino`（notifier）＋ `smartplay_live_cyd.ino`（CYD 觸屏，TFT_eSPI ILI9341 240×320）。
 - Feed：`fetch_esp32.py` 由完整 data 起精簡 feed（`esp32/*.json`：`avail.json`、`badminton-7d.json`…、`status.json`、`changes.json`）；worker 內有同一邏輯嘅 port。
-- OTA：`.github/workflows/esp32-ota.yml`——改 `esp32/*.ino` push → arduino-cli 編譯 → `.bin` 上傳 GitHub Release（rolling tag `esp32-fw`）→ 更新 `esp32/firmware.json`（OTA manifest：`notifier_bin`／`cyd_bin` 指向 `github.com/hkteddychan/smartplay-live/releases/download/esp32-fw/*.bin`）。板開機／每 6 小時自動 check 更新。
+- OTA：`.github/workflows/esp32-ota.yml`——改 `esp32/*.ino` push → arduino-cli 編譯 → `.bin` 上傳 GitHub Release（rolling tag `esp32-fw`）→ 更新 `esp32/firmware.json`（OTA manifest：`notifier_bin`／`cyd_bin` 指向 `github.com/hkteddychan/play-finder/releases/download/esp32-fw/*.bin`）。板開機／每 6 小時自動 check 更新。
 - Secret：`REPORT_KEY` 經 build flag（`-DREPORT_KEY`）帶入，**唔入 source**（audit fix）。
 
 ### 4.6 `ops/` ＋ `docs/`
 
 - `ops/`：systemd units（poller／alert）＋ runbook 指向 `docs/RUNBOOK.md`（D6 寫）。
-- `docs/`：本文件（D1）、`RUNBOOK.md`（D6）、`specs/`、`proposals/`；`docs/history/` 只收 ops-backup 嘅 SmartPLAY worker 歷史版（純參考；n8n JSON **唔搬**）。
+- `docs/`：本文件（D1）、`RUNBOOK.md`（D6）、`specs/`、`proposals/`；`docs/history/` 只收 ops-backup 嘅 Play Finder worker 歷史版（純參考；n8n JSON **唔搬**）。
 
 ## 5. Data flow
 
@@ -145,15 +145,15 @@ flowchart TB
 
 | 用途 | URL | 狀態（2026-12-05 核實） |
 |---|---|---|
-| Web（Pages） | `https://hkteddychan.github.io/smartplay-live/` | 🟢 200 |
+| Web（Pages） | `https://hkteddychan.github.io/play-finder/` | 🟢 200 |
 | Worker mirror `/health` | `https://smartplay-live-mirror.teddy-spot.workers.dev/health` | 🟢 200 |
 | Worker mirror `/` | `https://smartplay-live-mirror.teddy-spot.workers.dev/` | 🔴 404（#80，D5 修） |
 | 舊 worker | `https://smartplay-live.teddy-spot.workers.dev/` | 🔴 全 404（#80、#96） |
 | LCSD 開放數據 | `https://data.smartplay.lcsd.gov.hk/rest/cms/api/v1/publ/contents/open-data` | 上游 |
-| Data（D3 後） | `https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/data/<sport>.json` | D3 起用 |
-| ESP32 OTA `.bin` | `https://github.com/hkteddychan/smartplay-live/releases/download/esp32-fw/notifier.bin`、`cyd.bin` | Release `esp32-fw` |
+| Data（D3 後） | `https://raw.githubusercontent.com/hkteddychan/play-finder/data/data/<sport>.json` | D3 起用 |
+| ESP32 OTA `.bin` | `https://github.com/hkteddychan/play-finder/releases/download/esp32-fw/notifier.bin`、`cyd.bin` | Release `esp32-fw` |
 | OTA manifest | repo 內 `esp32/firmware.json` | 每次 OTA build 更新 |
-| Monorepo | `https://github.com/hkteddychan/smartplay-live` | public |
+| Monorepo | `https://github.com/hkteddychan/play-finder` | public |
 | Vault（archive 後） | `https://github.com/hkteddychan/smartplay-live-vault` | private；D7 archive |
 
 ## 7. Secret 變數名表（只寫名，唔寫 value）
@@ -176,11 +176,11 @@ Secret 只放 **Infisical／GitHub Actions secret／Wrangler secret**。Repo、i
 
 ## 8. 現況快照（2026-12-05，D1 核實）
 
-- `smartplay-live`（public，main `5079a74`）：`index.html`、`privacy/`、`ads.txt`；`poller/`＋`tests/`（11 個 pytest）＋`ops/*.service`；`esp32/`（2 個 `.ino`＋feed JSON）＋ Release `esp32-fw`；`data/*.json` 約 50 MB 喺 git。
-- Branch：`playfinder`（Android app 全部喺度，未 merge 入 main）、`design/2026-11-28-web-apk`（Web＋APK proposal 設計稿）、`feature/browse-page`（夾雜 `driver/` pgdrive APK，**唔屬 SmartPLAY**）、`feature/rebuild-v5`、`add-privacy-page`。
+- `play-finder`（public，main `5079a74`）：`index.html`、`privacy/`、`ads.txt`；`poller/`＋`tests/`（11 個 pytest）＋`ops/*.service`；`esp32/`（2 個 `.ino`＋feed JSON）＋ Release `esp32-fw`；`data/*.json` 約 50 MB 喺 git。
+- Branch：`playfinder`（Android app 全部喺度，未 merge 入 main）、`design/2026-11-28-web-apk`（Web＋APK proposal 設計稿）、`feature/browse-page`（夾雜 `driver/` pgdrive APK，**唔屬 Play Finder**）、`feature/rebuild-v5`、`add-privacy-page`。
 - Workflow 5 條（main）：Pages deploy（`update-data.yml`）、Android APK（`android-apk.yml`）、ESP32 OTA／Firmware（`esp32-ota.yml`，編譯＋OTA manifest）、ESP32 Feed 手動 backup（`esp32-feed.yml`）、Worker deploy（`worker-deploy.yml`）。每條有 `paths:` filter（手動 backup 除外），見 #308。
 - `smartplay-live-vault`（private，2026-11-12 後冇改）：`worker/worker.js`＋`wrangler.toml` 係 mirror worker 唯一源碼；`site/`、`esp32/` 係主 repo 舊版複本；`audit/audit-2026-11-12.md` 安全審計。
-- `smartplay-ops-backup`（private）：277 個檔，大部分係 n8n workflow JSON，同 SmartPLAY 無關；SmartPLAY 相關只有舊 data 快照、`hermes/worker*.js`（v1/v2 歷史版）、`phase2-v2/`（n8n feed API＋worker v4.0）。
+- `smartplay-ops-backup`（private）：277 個檔，大部分係 n8n workflow JSON，同 Play Finder 無關；Play Finder 相關只有舊 data 快照、`hermes/worker*.js`（v1/v2 歷史版）、`phase2-v2/`（n8n feed API＋worker v4.0）。
 - Production：Pages 200 🟢；mirror `/health` 200 🟢、mirror `/` 404 🔴；`smartplay-live.teddy-spot.workers.dev` 全 404 🔴。
 
 ## 9. Migration plan（D2–D7）

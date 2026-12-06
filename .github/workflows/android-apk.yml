@@ -1,6 +1,6 @@
 name: Build Android APK
 
-# Builds and unit-tests the PlayFinder Android app on every change that
+# Builds and unit-tests the Play Finder Android app on every change that
 # touches it. [#308 D4] A signed release APK is also built here, but only
 # when the real keystore is available as repo secrets (KEYSTORE_B64 /
 # KEYSTORE_PASS / KEY_ALIAS / KEY_PASS); without them only the debug APK is

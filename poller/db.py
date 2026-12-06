@@ -1,4 +1,4 @@
-"""SQLite persistence for the SmartPLAY poller (spec §5.2).
+"""SQLite persistence for the Play Finder poller (spec §5.2).
 
 Single-writer design: ``events.seq`` is assigned by the caller (via the R2
 seq allocator) and passed in as ``seq_start`` — never AUTOINCREMENT, so a

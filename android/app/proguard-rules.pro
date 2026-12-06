@@ -1,4 +1,4 @@
-# PlayFinder R8 / ProGuard rules.
+# Play Finder R8 / ProGuard rules.
 #
 # The release build enables minify + resource shrinking, so anything reached
 # only by reflection must be kept explicitly.

@@ -45,7 +45,7 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Info, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("關於 PlayFinder", style = MaterialTheme.typography.titleMedium)
+                        Text("關於 Play Finder", style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
                         "版本 ${BuildConfig.VERSION_NAME}",
@@ -91,7 +91,7 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "完整私隱政策：https://hkteddychan.github.io/smartplay-live/privacy/",
+                        "完整私隱政策：https://hkteddychan.github.io/play-finder/privacy/",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

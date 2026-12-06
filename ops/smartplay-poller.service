@@ -1,5 +1,5 @@
 [Unit]
-Description=SmartPLAY Live poller
+Description=Play Finder poller
 After=network-online.target
 StartLimitIntervalSec=300
 StartLimitBurst=5

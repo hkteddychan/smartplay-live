@@ -1,4 +1,4 @@
-# ESP32 開發狀態 — SmartPLAY Live（單一資料源）
+# ESP32 開發狀態 — Play Finder（單一資料源）
 
 > 🤖 **俾 AI agent 睇嘅文件**（Hermes Agent + OpenCode）。
 > 開工前必讀。做完嘢要更新呢份文件 — 加 entry 落「最新開發」，唔好刪人哋寫嘅嘢。
@@ -8,7 +8,7 @@
 
 ## 🎯 專案係乜
 
-Teddy Sir 嘅 SmartPLAY Live（康文署場地即時餘額鏡像）嘅 ESP32 端：
+Teddy Sir 嘅 Play Finder（康文署場地即時餘額鏡像）嘅 ESP32 端：
 
 1. **🔔 通知模式**（已上線 v2.1）— 偵測「晚上場次有人放（📈餘額增加/🆕新時段）」就 buzzer beep
 2. **📺 瀏覽模式**（已上線 v3.0）— CYD 觸屏自動翻頁顯示未來 6 日（可預訂）晚上場次，觸屏揀區份/日期
@@ -21,8 +21,8 @@ Teddy Sir 嘅 SmartPLAY Live（康文署場地即時餘額鏡像）嘅 ESP32 端
 
 | 嘢 | URL |
 |---|---|
-| 網站 | https://hkteddychan.github.io/smartplay-live/ |
-| Repo | https://github.com/hkteddychan/smartplay-live |
+| 網站 | https://hkteddychan.github.io/play-finder/ |
+| Repo | https://github.com/hkteddychan/play-finder |
 | 數據鏡像 | repo `data/{sport}.json`（Cloudflare Worker 每 15min） |
 | Deploy workflow | GitHub Actions workflow **id 390903074「Deploy Pages」**（手動 dispatch：`POST /actions/workflows/390903074/dispatches {"ref":"main"}`；bot push 唔會自動觸發） |
 | ESP32 feed 生成 | GitHub Actions workflow **id 406044800「Build ESP32 Feed」**（push + 15min cron） |

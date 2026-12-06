@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SmartPLAY Live — 康文署場地即時餘額</title>
-<meta name="description" content="全港康文署體育館／泳池場地餘額即時鏡像＋放場偵測＋PlayFinder Android App 下載。">
-<link rel="canonical" href="https://hkteddychan.github.io/smartplay-live/">
+<title>Play Finder — 康文署場地即時餘額</title>
+<meta name="description" content="全港康文署體育館／泳池場地餘額即時鏡像＋放場偵測＋Play Finder Android App 下載。">
+<link rel="canonical" href="https://hkteddychan.github.io/play-finder/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="SmartPLAY Live">
-<meta property="og:title" content="SmartPLAY Live — 康文署場地即時餘額">
-<meta property="og:description" content="全港康文署場地餘額即時鏡像＋放場偵測。PlayFinder Android App 免費下載：">
-<meta property="og:url" content="https://hkteddychan.github.io/smartplay-live/">
+<meta property="og:site_name" content="Play Finder">
+<meta property="og:title" content="Play Finder — 康文署場地即時餘額">
+<meta property="og:description" content="全港康文署場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載：">
+<meta property="og:url" content="https://hkteddychan.github.io/play-finder/">
 <meta property="og:locale" content="zh_HK">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="SmartPLAY Live — 康文署場地即時餘額">
-<meta name="twitter:description" content="全港康文署場地餘額即時鏡像＋放場偵測。PlayFinder Android App 免費下載。">
+<meta name="twitter:title" content="Play Finder — 康文署場地即時餘額">
+<meta name="twitter:description" content="全港康文署場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -131,11 +131,11 @@ footer a:hover { text-decoration: underline; }
 <div class="container">
   <header>
     <span class="logo" aria-hidden="true">🎯</span>
-    <h1>SmartPLAY <span>Live</span></h1>
+    <h1>Play <span>Finder</span></h1>
     <div class="meta">康文署場地即時餘額 · <span id="upd-time">—</span></div>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="SmartPLAY Live 功能分頁">
+  <div class="tabs" role="tablist" aria-label="Play Finder 功能分頁">
     <button class="tab active" data-tab="facility" role="tab" aria-selected="true" aria-controls="panel-facility">🏸 設施餘額</button>
     <button class="tab" data-tab="changes" role="tab" aria-selected="false" aria-controls="panel-changes">🔔 最新改變</button>
     <button class="tab" data-tab="esp" role="tab" aria-selected="false" aria-controls="panel-esp">🤖 ESP View</button>
@@ -470,12 +470,12 @@ footer a:hover { text-decoration: underline; }
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
           <div style="font-size:52px;line-height:1;background:rgba(255,255,255,.15);border-radius:16px;padding:10px 14px" aria-hidden="true">🏸</div>
           <div style="flex:1;min-width:220px">
-            <h2 style="font-size:22px;font-weight:700;margin-bottom:4px">PlayFinder</h2>
-            <div style="font-size:14px;opacity:.9">SmartPLAY Live 官方 Android App · 康文署場地餘額即時偵測</div>
+            <h2 style="font-size:22px;font-weight:700;margin-bottom:4px">Play Finder</h2>
+            <div style="font-size:14px;opacity:.9">Play Finder 官方 Android App · 康文署場地餘額即時偵測</div>
             <div style="font-size:12px;opacity:.75;margin-top:6px">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
-          <a href="https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
-             aria-label="下載 PlayFinder APK（會開新分頁下載）"
+          <a href="https://github.com/hkteddychan/play-finder/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+             aria-label="下載 Play Finder APK（會開新分頁下載）"
              style="display:inline-block;background:#fff;color:#0a7a35;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">
             ⬇️ 下載 APK
           </a>
@@ -1094,7 +1094,7 @@ function initPeriodPills() {
 // ---------- FEED 讀取（#140 D3 過渡期雙讀） ----------
 // 數據分家後 feed 喺 orphan `data` branch。過渡期先試 data branch raw，404 再回落
 // 本地相對路徑（Pages 由 main deploy，雙寫期仍最新）。cutover 後可只留 raw URL。
-const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/';
+const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/play-finder/data/';
 async function fetchFeed(path) {
   const t = Date.now();
   try {

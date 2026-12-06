@@ -1,14 +1,14 @@
 /*
- * SmartPLAY Live — ESP32 放場通知器 v2.1
+ * Play Finder — ESP32 放場通知器 v2.1
  * ================================================
  * 純粹一個功能：每 3 分鐘 poll changes-eve.json，
  * 偵測到「晚上場次放咗出嚟」（📈餘額增加 / 🆕新時段）就 buzzer beep。
  *
  * 唔顯示場次清單 — 呢個裝置只做一件事：有場放就話你知。
- * 想睇今晚有咩場：用網站 https://hkteddychan.github.io/smartplay-live/
+ * 想睇今晚有咩場：用網站 https://hkteddychan.github.io/play-finder/
  *
  * Feed（backend 已過濾：淨係晚上 ≥18:00 + 淨係可預訂日，排除未開賣 day-7）：
- *   https://hkteddychan.github.io/smartplay-live/esp32/changes-eve.json
+ *   https://hkteddychan.github.io/play-finder/esp32/changes-eve.json
  *   格式: {"g":"生成時間","sports":{sport:[["日期","場地","設施",起分,完分,"chg|new|gone",舊,新],...]}}
  *
  * 需要 Library: ArduinoJson (>=7) — Arduino IDE Library Manager 搜 "ArduinoJson"
@@ -32,8 +32,8 @@
 const char* FIRMWARE_VERSION = "2.2.0";
 // 數據分家（#140 D3）：feed 已搬去 orphan `data` branch。過渡期雙讀 —
 // 先試 data branch raw，404 再回落舊 github.io。cutover 後可只留 DATA_BASE。
-const char* DATA_BASE = "https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/";
-const char* LEGACY_BASE = "https://hkteddychan.github.io/smartplay-live/";
+const char* DATA_BASE = "https://raw.githubusercontent.com/hkteddychan/play-finder/data/";
+const char* LEGACY_BASE = "https://hkteddychan.github.io/play-finder/";
 const char* URL_FIRMWARE = "esp32/firmware.json";
 const char* FEED_CHANGES_EVE = "esp32/changes-eve.json";
 const unsigned long OTA_CHECK_MS = 6UL * 3600 * 1000;   // 6 小時 check 一次
@@ -213,7 +213,7 @@ void setup() {
   delay(300);
   pinMode(LED_PIN, OUTPUT);
   pinMode(BUZZER_PIN, OUTPUT);
-  Serial.println("\n[SmartPLAY Live ESP32] boot v2.2 — 放場通知器（release-only）");
+  Serial.println("\n[Play Finder ESP32] boot v2.2 — 放場通知器（release-only）");
   Serial.println("feed: changes-eve.json | poll: 3min | beep on: 📈放場/🆕新時段");
   connectWiFi();
   checkOTA();     // 開機 check OTA

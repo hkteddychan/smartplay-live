@@ -116,7 +116,7 @@ jobs:
       - name: Commit firmware.json (OTA manifest)
         run: |
           TS=$(date -u +'%Y-%m-%d %H:%M')
-          REPO="hkteddychan/smartplay-live"
+          REPO="hkteddychan/play-finder"
           BASE="https://github.com/$REPO/releases/download/esp32-fw"
           cat > esp32/firmware.json <<EOF
           {

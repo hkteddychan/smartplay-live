@@ -1,8 +1,8 @@
 name: Publish debug APK
 
-# Publishes the PlayFinder debug APK as a GitHub Release asset so it is
+# Publishes the Play Finder debug APK as a GitHub Release asset so it is
 # downloadable WITHOUT a GitHub login via the stable URL:
-#   https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk
+#   https://github.com/hkteddychan/play-finder/releases/latest/download/app-debug.apk
 # [#10] Keeps a single stable tag (app-debug) and overwrites its asset on
 # every publish, so the link above always serves the newest debug build.
 
@@ -60,9 +60,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-debug
-          name: PlayFinder debug APK
+          name: Play Finder debug APK
           body: |
-            PlayFinder（SmartPLAY Live）Android debug APK — 自動更新。
+            Play Finder Android debug APK — 自動更新。
 
             - 下載：下方 `app-debug.apk`
             - 穩定連結：`releases/latest/download/app-debug.apk`
