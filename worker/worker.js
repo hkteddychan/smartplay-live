@@ -925,6 +925,18 @@ export default {
         headers: { 'Content-Type': 'application/json' },
       });
     }
+    if (url.pathname === '/') {
+      // #309 d3：根路徑回 200（之前跌入尾部 404；/health 以外嘅健康檢查用）
+      return new Response(JSON.stringify({
+        ok: true,
+        service: 'smartplay-live-mirror',
+        version: 'v2',
+        time: new Date().toISOString(),
+        endpoints: ['/health', '/run', '/esp/report'],
+      }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
     if (url.pathname === '/tg-test') {
       // 驗證 TG secret + thread 發送 — 返回 getMe + sendMessage 結果（診斷用）
       // 🔒 audit fix 2026-11-12：加 RUN_KEY auth（之前無鎖，任何人 GET 觸發 TG message + bot username 偵察）
